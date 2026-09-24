@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blog & Saúde Integrada | Centro Clínico Conrado Almeida</title>
+    <meta
+      name="description"
+      content="Artigos, orientações médicas e novidades da Clínica Conrado Almeida sobre pneumologia, odontologia, exames de imagem e bem-estar integrado."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="blog.css" />
+  </head>
+  <body class="blog-page">
+    <header class="site-header" aria-label="Cabeçalho">
+      <a class="brand" href="index.html#inicio" aria-label="Clínica Conrado Almeida">
+        <img
+          class="brand-logo"
+          src="assets/logo-conrado-almeida.png"
+          alt="Centro Clínico Conrado Almeida"
+        />
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="menu" class="site-nav" aria-label="Menu principal">
+        <a href="index.html#inicio">Início</a>
+        <a href="index.html#sobre">Sobre</a>
+        <a href="index.html#especialistas">Especialistas</a>
+        <a href="index.html#servicos">Serviços</a>
+        <a href="index.html#fotos">Atendimentos</a>
+        <a href="blog.html" style="color: var(--teal); font-weight: 700;">Blog</a>
+        <a href="index.html#contato">Contato</a>
+      </nav>
+    </header>
+
+    <main class="blog-main">
+      <div class="blog-container">
+        <!-- Breadcrumbs -->
+        <nav class="breadcrumb-nav" aria-label="Navegação estrutural">
+          <a href="index.html">Início</a>
+          <span class="breadcrumb-sep">/</span>
+          <span>Blog Conrado</span>
+        </nav>
+
+        <!-- Cabeçalho do Blog -->
+        <header class="blog-header">
+          <span class="blog-header-badge">Saúde & Bem-Estar</span>
+          <h1 class="blog-title">Conhecimento que Transforma e Cuida</h1>
+          <p class="blog-subtitle">
+            Artigos informativos, orientações preventivas e novidades preparadas por nossa equipe multidisciplinar para cuidar da sua saúde em todas as etapas da vida.
+          </p>
+        </header>
+
+        <!-- Barra de Busca e Filtro de Categorias -->
+        <div class="blog-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              class="search-input"
+              id="blogSearch"
+              placeholder="Buscar artigos por tema ou sintoma..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="category-pills" id="categoryPills" role="toolbar" aria-label="Filtro de categorias">
+            <button class="cat-btn is-active" type="button" data-category="all">Todos</button>
+            <button class="cat-btn" type="button" data-category="Pneumologia">Pneumologia</button>
+            <button class="cat-btn" type="button" data-category="Odontologia">Odontologia</button>
+            <button class="cat-btn" type="button" data-category="Exames de Imagem">Exames de Imagem</button>
+            <button class="cat-btn" type="button" data-category="Estética & Saúde">Estética & Saúde</button>
+          </div>
+        </div>
+
+        <!-- Post em Destaque Principal -->
+        <div id="featuredPostArea"></div>
+
+        <!-- Seção de Todos os Artigos -->
+        <div id="articlesSection">
+          <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 2rem; margin: 2rem 0 1.5rem; color: var(--white);" id="articlesGridTitle">
+            Artigos Recentes
+          </h2>
+          <div class="articles-grid" id="articlesGrid"></div>
+        </div>
+
+        <!-- Estado de busca sem resultados -->
+        <div id="noResults" style="display: none; text-align: center; padding: 4.5rem 1rem;">
+          <p style="font-size: 1.25rem; color: var(--white); margin-bottom: 0.5rem;">Nenhum artigo encontrado</p>
+          <p style="color: var(--muted); margin-bottom: 1.5rem;">Tente pesquisar com outras palavras-chave ou selecione outra categoria.</p>
+          <button class="cat-btn is-active" id="resetFiltersBtn" type="button">Limpar filtros e ver todos</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <img
+        class="footer-logo"
+        src="assets/logo-conrado-almeida.png"
+        alt="Centro Clínico Conrado Almeida"
+      />
+      <span>Saúde • Bem-estar • Propósito</span>
+      <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem;">
+        <a href="admin-blog.html" style="color: var(--muted); text-decoration: none; opacity: 0.7; font-size: 0.8rem; transition: opacity 0.2s ease;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
+          🔒 Painel do Redator
+        </a>
+      </div>
+    </footer>
+
+    <!-- BOTÃO FIXO FLUTUANTE DE WHATSAPP (SEMPRE VISÍVEL) -->
+    <a
+      class="floating-whatsapp-btn"
+      href="https://wa.me/5562999284050?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20d%C3%BAvidas%20e%20agendar%20um%20atendimento%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida."
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Agendar consulta no WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 6.46 17.5 2 12.04 2M12.05 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.07 16.31C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.69 12.05 3.69C14.25 3.69 16.31 4.55 17.87 6.11C19.42 7.67 20.28 9.73 20.28 11.92C20.28 16.46 16.59 20.15 12.05 20.15M16.57 14.54C16.32 14.41 15.1 13.81 14.88 13.73C14.65 13.65 14.49 13.61 14.32 13.86C14.15 14.11 13.67 14.67 13.52 14.84C13.38 15.01 13.23 15.03 12.98 14.91C12.74 14.78 11.94 14.52 11 13.68C10.26 13.03 9.77 12.22 9.62 11.97C9.48 11.72 9.61 11.59 9.73 11.47C9.84 11.36 9.98 11.18 10.1 11.04C10.23 10.9 10.27 10.79 10.35 10.63C10.43 10.46 10.39 10.32 10.33 10.2C10.27 10.07 9.77 8.85 9.57 8.35C9.37 7.87 9.17 7.93 9.02 7.92C8.88 7.92 8.71 7.92 8.55 7.92C8.38 7.92 8.12 7.98 7.89 8.23C7.66 8.48 7.02 9.08 7.02 10.3C7.02 11.52 7.91 12.69 8.03 12.86C8.16 13.02 9.77 15.52 12.25 16.59C12.84 16.85 13.3 17 13.66 17.11C14.25 17.3 14.79 17.27 15.22 17.21C15.7 17.14 16.69 16.61 16.9 16.03C17.11 15.45 17.11 14.95 17.05 14.84C16.98 14.74 16.82 14.67 16.57 14.54Z"/>
+      </svg>
+      <span class="floating-label">Agendar no WhatsApp</span>
+    </a>
+
+    <script type="module">
+      import { getBlogPosts } from "./blog-data.js";
+
+      // Mobile Menu Toggle
+      const toggle = document.querySelector(".nav-toggle");
+      const nav = document.querySelector(".site-nav");
+
+      toggle?.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      nav?.addEventListener("click", (event) => {
+        if (event.target instanceof HTMLAnchorElement) {
+          nav.classList.remove("is-open");
+          toggle?.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // Gerenciamento e Exibição de Artigos
+      let posts = await getBlogPosts();
+      let currentCategory = "all";
+      let currentQuery = "";
+
+      const featuredArea = document.getElementById("featuredPostArea");
+      const articlesGrid = document.getElementById("articlesGrid");
+      const articlesSection = document.getElementById("articlesSection");
+      const articlesGridTitle = document.getElementById("articlesGridTitle");
+      const noResults = document.getElementById("noResults");
+      const searchInput = document.getElementById("blogSearch");
+      const categoryPills = document.getElementById("categoryPills");
+      const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+      function render() {
+        const filtered = posts.filter((post) => {
+          const matchCategory =
+            currentCategory === "all" ||
+            (post.category && post.category.toLowerCase() === currentCategory.toLowerCase());
+
+          const query = currentQuery.trim().toLowerCase();
+          const matchQuery =
+            !query ||
+            post.title.toLowerCase().includes(query) ||
+            post.excerpt.toLowerCase().includes(query) ||
+            (post.category && post.category.toLowerCase().includes(query)) ||
+            (post.author && post.author.name.toLowerCase().includes(query)) ||
+            (post.content && post.content.toLowerCase().includes(query));
+
+          return matchCategory && matchQuery;
+        });
+
+        if (filtered.length === 0) {
+          featuredArea.innerHTML = "";
+          articlesGrid.innerHTML = "";
+          articlesSection.style.display = "none";
+          noResults.style.display = "block";
+          return;
+        }
+
+        noResults.style.display = "none";
+        articlesSection.style.display = "block";
+
+        const isFiltered = currentCategory !== "all" || currentQuery.trim() !== "";
+
+        if (!isFiltered) {
+          // Exibe primeiro post como grande destaque
+          const [featured, ...rest] = filtered;
+          featuredArea.innerHTML = `
+            <article class="featured-article">
+              <div class="featured-img-wrap">
+                <a href="artigo.html?slug=${encodeURIComponent(featured.slug)}" aria-label="${featured.title}">
+                  <img src="${featured.coverImage}" alt="${featured.title}" />
+                </a>
+              </div>
+              <div class="featured-content">
+                <div class="post-meta-line">
+                  <span class="post-badge">${featured.category}</span>
+                  <span>${featured.publishedAt}</span>
+                  <span>•</span>
+                  <span>${featured.readTime}</span>
+                </div>
+                <h2 class="featured-title">
+                  <a href="artigo.html?slug=${encodeURIComponent(featured.slug)}" style="color: inherit; text-decoration: none;">
+                    ${featured.title}
+                  </a>
+                </h2>
+                <p class="featured-excerpt">${featured.excerpt}</p>
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                  <div style="display: flex; align-items: center; gap: 0.65rem;">
+                    <img src="${featured.author?.avatar || 'imgs/logoconrado.png'}" alt="${featured.author?.name}" class="featured-author-avatar" />
+                    <div>
+                      <strong style="display: block; font-size: 0.9rem; color: var(--white);">${featured.author?.name}</strong>
+                      <small style="color: var(--teal-soft); font-size: 0.78rem;">${featured.author?.role}</small>
+                    </div>
+                  </div>
+                  <a href="artigo.html?slug=${encodeURIComponent(featured.slug)}" class="read-more-link">
+                    Ler artigo completo
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+
+          articlesGridTitle.textContent = "Outros Artigos & Conteúdos";
+          renderGrid(rest);
+        } else {
+          // Quando filtrado, oculta o destaque e exibe todos no grid
+          featuredArea.innerHTML = "";
+          articlesGridTitle.textContent = `Resultados (${filtered.length} artigo${filtered.length > 1 ? "s" : ""})`;
+          renderGrid(filtered);
+        }
+      }
+
+      function renderGrid(postList) {
+        if (postList.length === 0) {
+          articlesGrid.innerHTML = "";
+          return;
+        }
+
+        articlesGrid.innerHTML = postList
+          .map(
+            (p) => `
+          <a href="artigo.html?slug=${encodeURIComponent(p.slug)}" class="article-card">
+            <div class="card-img-wrap">
+              <img src="${p.coverImage}" alt="${p.title}" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="post-meta-line">
+                <span class="post-badge">${p.category}</span>
+                <span>${p.readTime}</span>
+              </div>
+              <h3 class="card-title">${p.title}</h3>
+              <p class="card-excerpt">${p.excerpt}</p>
+              <div class="card-footer">
+                <div class="card-author-info">
+                  <img class="card-author-avatar" src="${p.author?.avatar || 'imgs/logoconrado.png'}" alt="${p.author?.name}" />
+                  <span>${p.author?.name || 'Clínica Conrado Almeida'}</span>
+                </div>
+                <span class="read-more-link">Ler artigo &rarr;</span>
+              </div>
+            </div>
+          </a>
+        `
+          )
+          .join("");
+      }
+
+      // Eventos de Busca
+      searchInput?.addEventListener("input", (e) => {
+        currentQuery = e.target.value;
+        render();
+      });
+
+      // Eventos de Categorias
+      categoryPills?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-btn");
+        if (!btn) return;
+
+        categoryPills.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+
+        currentCategory = btn.dataset.category || "all";
+        render();
+      });
+
+      // Limpar filtros
+      resetFiltersBtn?.addEventListener("click", () => {
+        currentQuery = "";
+        currentCategory = "all";
+        if (searchInput) searchInput.value = "";
+        categoryPills.querySelectorAll(".cat-btn").forEach((b, i) => {
+          b.classList.toggle("is-active", i === 0);
+        });
+        render();
+      });
+
+      // Render inicial
+      render();
+    </script>
+  </body>
+</html>

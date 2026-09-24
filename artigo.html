@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title id="pageTitle">Artigo | Centro Clínico Conrado Almeida</title>
+    <meta
+      id="pageDescription"
+      name="description"
+      content="Artigo de saúde e bem-estar do Centro Clínico Conrado Almeida."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="blog.css" />
+  </head>
+  <body class="blog-page">
+    <header class="site-header" aria-label="Cabeçalho">
+      <a class="brand" href="index.html#inicio" aria-label="Clínica Conrado Almeida">
+        <img
+          class="brand-logo"
+          src="assets/logo-conrado-almeida.png"
+          alt="Centro Clínico Conrado Almeida"
+        />
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="menu" class="site-nav" aria-label="Menu principal">
+        <a href="index.html#inicio">Início</a>
+        <a href="index.html#sobre">Sobre</a>
+        <a href="index.html#especialistas">Especialistas</a>
+        <a href="index.html#servicos">Serviços</a>
+        <a href="index.html#fotos">Atendimentos</a>
+        <a href="blog.html" style="color: var(--teal); font-weight: 700;">Blog</a>
+        <a href="index.html#contato">Contato</a>
+      </nav>
+    </header>
+
+    <main class="blog-main">
+      <div class="blog-container">
+        <!-- Navegação Breadcrumb / Voltar ao Blog -->
+        <nav class="breadcrumb-nav" aria-label="Navegação estrutural">
+          <a href="blog.html" class="breadcrumb-back-link">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Voltar ao Blog</span>
+          </a>
+          <div class="breadcrumb-trail">
+            <a href="index.html">Início</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="blog.html">Blog</a>
+            <span class="breadcrumb-sep">/</span>
+            <span id="breadcrumbCategory">Saúde</span>
+            <span class="breadcrumb-sep breadcrumb-title-sep">/</span>
+            <span id="breadcrumbTitle" class="breadcrumb-title-text">Artigo</span>
+          </div>
+        </nav>
+
+        <!-- Artigo Principal -->
+        <article id="articleMainView" style="display: none;">
+          <header class="article-header">
+            <span class="post-badge" id="artCategory">Categoria</span>
+            <h1 id="artTitle">Título do Artigo</h1>
+            <div class="post-meta-line" style="justify-content: center; margin-bottom: 1.5rem;">
+              <span id="artDate">Data</span>
+              <span>•</span>
+              <span id="artReadTime">5 min de leitura</span>
+            </div>
+
+            <div class="article-author-card">
+              <img id="artAuthorAvatar" src="imgs/logoconrado.png" alt="Autor" />
+              <div class="article-author-meta">
+                <strong id="artAuthorName">Nome do Autor</strong>
+                <small id="artAuthorRole">Especialidade / Função</small>
+              </div>
+            </div>
+          </header>
+
+          <figure class="article-featured-img">
+            <img id="artCover" src="assets/clinica/consultorio-01.jpg" alt="Imagem do artigo" />
+          </figure>
+
+          <div class="article-content-wrapper">
+            <!-- Caixa TL;DR (Resumo Rápido) -->
+            <aside class="tldr-box" id="artTldrBox">
+              <h3>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                </svg>
+                Em Destaque (Resumo Rápido)
+              </h3>
+              <p id="artTldr">Resumo em destaque...</p>
+            </aside>
+
+            <!-- Corpo do Artigo com Slider inserido no meio -->
+            <div class="article-body" id="artBody">
+              <!-- Conteúdo inserido dinamicamente via JS -->
+            </div>
+
+            <!-- SEÇÃO DE CONTATO DA CLÍNICA NO FINAL DA MATÉRIA (VISUAL DA HOME) -->
+            <section id="contato" class="section contact-section article-contact-section" aria-label="Contatos da Clínica">
+              <div class="article-contact-info">
+                <p class="eyebrow">Agende sua visita</p>
+                <h2 class="contact-title">Fale com a Clínica Conrado Almeida.</h2>
+                <p class="contact-desc">
+                  Entre em contato para agendar seu atendimento ou tirar dúvidas sobre os serviços da clínica. Nossa equipe reúne especialistas experientes e dedicados ao seu cuidado humanizado.
+                </p>
+                <div class="contact-cta-action">
+                  <a
+                    id="footerWhatsappBtn"
+                    class="btn-whatsapp-cta"
+                    href="https://wa.me/5562999284050"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 6.46 17.5 2 12.04 2M12.05 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.07 16.31C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.69 12.05 3.69C14.25 3.69 16.31 4.55 17.87 6.11C19.42 7.67 20.28 9.73 20.28 11.92C20.28 16.46 16.59 20.15 12.05 20.15M16.57 14.54C16.32 14.41 15.1 13.81 14.88 13.73C14.65 13.65 14.49 13.61 14.32 13.86C14.15 14.11 13.67 14.67 13.52 14.84C13.38 15.01 13.23 15.03 12.98 14.91C12.74 14.78 11.94 14.52 11 13.68C10.26 13.03 9.77 12.22 9.62 11.97C9.48 11.72 9.61 11.59 9.73 11.47C9.84 11.36 9.98 11.18 10.1 11.04C10.23 10.9 10.27 10.79 10.35 10.63C10.43 10.46 10.39 10.32 10.33 10.2C10.27 10.07 9.77 8.85 9.57 8.35C9.37 7.87 9.17 7.93 9.02 7.92C8.88 7.92 8.71 7.92 8.55 7.92C8.38 7.92 8.12 7.98 7.89 8.23C7.66 8.48 7.02 9.08 7.02 10.3C7.02 11.52 7.91 12.69 8.03 12.86C8.16 13.02 9.77 15.52 12.25 16.59C12.84 16.85 13.3 17 13.66 17.11C14.25 17.3 14.79 17.27 15.22 17.21C15.7 17.14 16.69 16.61 16.9 16.03C17.11 15.45 17.11 14.95 17.05 14.84C16.98 14.74 16.82 14.67 16.57 14.54Z"/>
+                    </svg>
+                    <span>Agendar Agora pelo WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="contact-box">
+                <a id="cardWhatsappLink" href="https://wa.me/5562999284050" target="_blank" rel="noreferrer" class="contact-item-link">
+                  <span class="contact-item-label">WhatsApp:</span>
+                  <span class="contact-item-value">(62) 99928-4050</span>
+                </a>
+                <a href="tel:+5562999098070" class="contact-item-link">
+                  <span class="contact-item-label">Telefone:</span>
+                  <span class="contact-item-value">(62) 99909-8070</span>
+                </a>
+                <a href="tel:+5562999284050" class="contact-item-link">
+                  <span class="contact-item-label">Telefone:</span>
+                  <span class="contact-item-value">(62) 99928-4050</span>
+                </a>
+                <a href="mailto:contato@clinicaconradoalmeida.com.br" class="contact-item-link">
+                  <span class="contact-item-label">E-mail:</span>
+                  <span class="contact-item-value">contato@clinicaconradoalmeida.com.br</span>
+                </a>
+                <a
+                  href="https://www.google.com/maps/place/Cl%C3%ADnica+Conrado+Almeida/data=!4m2!3m1!1s0x0:0x2676c11d32b084f6?sa=X&ved=1t:2428&ictx=111&cshid=1777557916597"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="contact-item-link"
+                >
+                  <span class="contact-item-label">Localização:</span>
+                  <span class="contact-item-value">Abrir no Google Maps ↗</span>
+                </a>
+              </div>
+            </section>
+
+            <!-- Artigos Relacionados -->
+            <section class="related-section">
+              <h2>Artigos Relacionados</h2>
+              <div class="articles-grid" id="relatedGrid"></div>
+            </section>
+          </div>
+        </article>
+
+        <!-- Estado de Artigo Não Encontrado -->
+        <div id="articleNotFound" style="display: none; text-align: center; padding: 6rem 1rem;">
+          <h1 style="font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; margin-bottom: 1rem; color: var(--white);">
+            Artigo não encontrado
+          </h1>
+          <p style="color: var(--muted); margin-bottom: 2rem; max-width: 480px; margin-inline: auto;">
+            O artigo solicitado pode ter sido renomeado, removido ou o endereço digitado está incorreto.
+          </p>
+          <a href="blog.html" class="btn-admin primary" style="text-decoration: none;">
+            ← Voltar para o Blog
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTÃO FIXO FLUTUANTE DE WHATSAPP (SEMPRE VISÍVEL) -->
+    <a
+      id="fixedWhatsappBtn"
+      class="floating-whatsapp-btn"
+      href="https://wa.me/5562999284050"
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Agendar consulta no WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 6.46 17.5 2 12.04 2M12.05 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.07 16.31C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.69 12.05 3.69C14.25 3.69 16.31 4.55 17.87 6.11C19.42 7.67 20.28 9.73 20.28 11.92C20.28 16.46 16.59 20.15 12.05 20.15M16.57 14.54C16.32 14.41 15.1 13.81 14.88 13.73C14.65 13.65 14.49 13.61 14.32 13.86C14.15 14.11 13.67 14.67 13.52 14.84C13.38 15.01 13.23 15.03 12.98 14.91C12.74 14.78 11.94 14.52 11 13.68C10.26 13.03 9.77 12.22 9.62 11.97C9.48 11.72 9.61 11.59 9.73 11.47C9.84 11.36 9.98 11.18 10.1 11.04C10.23 10.9 10.27 10.79 10.35 10.63C10.43 10.46 10.39 10.32 10.33 10.2C10.27 10.07 9.77 8.85 9.57 8.35C9.37 7.87 9.17 7.93 9.02 7.92C8.88 7.92 8.71 7.92 8.55 7.92C8.38 7.92 8.12 7.98 7.89 8.23C7.66 8.48 7.02 9.08 7.02 10.3C7.02 11.52 7.91 12.69 8.03 12.86C8.16 13.02 9.77 15.52 12.25 16.59C12.84 16.85 13.3 17 13.66 17.11C14.25 17.3 14.79 17.27 15.22 17.21C15.7 17.14 16.69 16.61 16.9 16.03C17.11 15.45 17.11 14.95 17.05 14.84C16.98 14.74 16.82 14.67 16.57 14.54Z"/>
+      </svg>
+      <span class="floating-label">Agendar no WhatsApp</span>
+    </a>
+
+    <footer class="site-footer">
+      <img
+        class="footer-logo"
+        src="assets/logo-conrado-almeida.png"
+        alt="Centro Clínico Conrado Almeida"
+      />
+      <span>Saúde • Bem-estar • Propósito</span>
+      <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem;">
+        <a href="blog.html" style="color: var(--muted); text-decoration: none; margin-right: 1.5rem;">← Blog</a>
+        <a href="admin-blog.html" style="color: var(--muted); text-decoration: none; opacity: 0.7; font-size: 0.8rem;">🔒 Painel do Redator</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      import { getBlogPosts, getPostBySlugOrId, formatScheduleDateTime } from "./blog-data.js";
+
+      // Mobile Menu Toggle
+      const toggle = document.querySelector(".nav-toggle");
+      const nav = document.querySelector(".site-nav");
+
+      toggle?.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      nav?.addEventListener("click", (event) => {
+        if (event.target instanceof HTMLAnchorElement) {
+          nav.classList.remove("is-open");
+          toggle?.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // Carregamento do Artigo a partir da URL (?slug=... ou ?id=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const slugOrId = urlParams.get("slug") || urlParams.get("id");
+      const isPreview = urlParams.get("preview") === "true";
+
+      const allPosts = await getBlogPosts({ includeScheduled: isPreview });
+      const currentPost = slugOrId ? await getPostBySlugOrId(slugOrId, { includeScheduled: isPreview }) : allPosts[0];
+
+      const mainView = document.getElementById("articleMainView");
+      const notFoundView = document.getElementById("articleNotFound");
+
+      if (!currentPost) {
+        notFoundView.style.display = "block";
+      } else {
+        mainView.style.display = "block";
+
+        // Banner informativo caso seja uma pré-visualização de post agendado
+        if (currentPost.isScheduled) {
+          const previewBanner = document.createElement("div");
+          previewBanner.className = "preview-scheduled-banner";
+          previewBanner.innerHTML = `
+            <span style="font-size: 1.35rem;">⏰</span>
+            <div>
+              <strong style="color: #fbbf24;">Modo de Pré-visualização:</strong>
+              Esta matéria está agendada para <strong>${formatScheduleDateTime(currentPost.rawPublishedAt || currentPost.publishedAt)}</strong> e não aparece no blog público até esse horário.
+            </div>
+          `;
+          mainView.prepend(previewBanner);
+        }
+
+        // Títulos e Metadados
+        document.title = `${currentPost.title} | Centro Clínico Conrado Almeida`;
+        const metaDesc = document.getElementById("pageDescription");
+        if (metaDesc) metaDesc.content = currentPost.excerpt || currentPost.title;
+
+        // Breadcrumbs
+        document.getElementById("breadcrumbCategory").textContent = currentPost.category || "Saúde";
+        document.getElementById("breadcrumbTitle").textContent =
+          currentPost.title.length > 38 ? currentPost.title.slice(0, 38) + "..." : currentPost.title;
+
+        // Header do Artigo
+        document.getElementById("artCategory").textContent = currentPost.category || "Geral";
+        document.getElementById("artTitle").textContent = currentPost.title;
+        document.getElementById("artDate").textContent = currentPost.publishedAt;
+        document.getElementById("artReadTime").textContent = currentPost.readTime || "5 min de leitura";
+
+        // Autor
+        const author = currentPost.author || {};
+        document.getElementById("artAuthorAvatar").src = author.avatar || "assets/logo-conrado-almeida.png";
+        document.getElementById("artAuthorAvatar").alt = author.name || "Especialista";
+        document.getElementById("artAuthorName").textContent = author.name || "Centro Clínico Conrado Almeida";
+        document.getElementById("artAuthorRole").textContent = author.role || "Equipe Multidisciplinar";
+
+        // Imagem Principal
+        const artCover = document.getElementById("artCover");
+        artCover.src = currentPost.coverImage || "assets/clinica/consultorio-01.jpg";
+        artCover.alt = currentPost.title;
+
+        // TL;DR (Resumo)
+        const tldrBox = document.getElementById("artTldrBox");
+        if (currentPost.tldr && currentPost.tldr.trim()) {
+          document.getElementById("artTldr").textContent = currentPost.tldr;
+          tldrBox.style.display = "block";
+        } else {
+          tldrBox.style.display = "none";
+        }
+
+        // Monta Mensagem Personalizada para os Botões de WhatsApp
+        const whatsappMsg = encodeURIComponent(
+          `Olá! Estava lendo o artigo "${currentPost.title}" no blog da Clínica Conrado Almeida e gostaria de agendar uma consulta / tirar dúvidas.`
+        );
+        const whatsappLink = `https://wa.me/5562999284050?text=${whatsappMsg}`;
+
+        // Vincula a todos os botões e links de WhatsApp da página (inclusive o fixo flutuante e o card)
+        const waBtns = [
+          document.getElementById("footerWhatsappBtn"),
+          document.getElementById("fixedWhatsappBtn"),
+          document.getElementById("cardWhatsappLink")
+        ];
+        waBtns.forEach((btn) => {
+          if (btn) btn.href = whatsappLink;
+        });
+
+        // Insere o corpo do artigo puro sem propagandas intermediárias
+        const artBody = document.getElementById("artBody");
+        artBody.innerHTML = currentPost.content || `<p>${currentPost.excerpt}</p>`;
+
+        // Artigos Relacionados
+        const related = allPosts
+          .filter((p) => String(p.id) !== String(currentPost.id))
+          .sort((a, b) => {
+            const sameCatA = a.category === currentPost.category ? 1 : 0;
+            const sameCatB = b.category === currentPost.category ? 1 : 0;
+            return sameCatB - sameCatA;
+          })
+          .slice(0, 3);
+
+        const relatedGrid = document.getElementById("relatedGrid");
+        if (related.length > 0) {
+          relatedGrid.innerHTML = related
+            .map(
+              (p) => `
+            <a href="artigo.html?slug=${encodeURIComponent(p.slug)}" class="article-card">
+              <div class="card-img-wrap">
+                <img src="${p.coverImage}" alt="${p.title}" loading="lazy" />
+              </div>
+              <div class="card-body">
+                <div class="post-meta-line">
+                  <span class="post-badge">${p.category}</span>
+                  <span>${p.readTime}</span>
+                </div>
+                <h3 class="card-title">${p.title}</h3>
+                <p class="card-excerpt">${p.excerpt}</p>
+                <div class="card-footer">
+                  <div class="card-author-info">
+                    <img class="card-author-avatar" src="${p.author?.avatar || 'imgs/logoconrado.png'}" alt="${p.author?.name}" />
+                    <span>${p.author?.name || 'Clínica Conrado Almeida'}</span>
+                  </div>
+                  <span class="read-more-link">Ler artigo &rarr;</span>
+                </div>
+              </div>
+            </a>
+          `
+            )
+            .join("");
+        } else {
+          document.querySelector(".related-section").style.display = "none";
+        }
+      }
+    </script>
+  </body>
+</html>

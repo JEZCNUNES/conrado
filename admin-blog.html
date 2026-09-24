@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Painel do Redator | Centro Clínico Conrado Almeida</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="blog.css" />
+  </head>
+  <body class="blog-page">
+    <header class="site-header" aria-label="Cabeçalho">
+      <a class="brand" href="index.html" aria-label="Clínica Conrado Almeida">
+        <img
+          class="brand-logo"
+          src="assets/logo-conrado-almeida.png"
+          alt="Centro Clínico Conrado Almeida"
+        />
+      </a>
+
+      <nav class="site-nav" aria-label="Menu principal" style="display: flex; gap: 1rem;">
+        <a href="blog.html">← Ver Blog</a>
+        <a href="index.html">Ir para o Site</a>
+      </nav>
+    </header>
+
+    <main class="blog-main">
+      <div class="blog-container">
+        <!-- Tela de Autenticação / Login -->
+        <div id="loginView" class="login-box admin-card">
+          <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <h1 style="font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; margin: 0 0 0.5rem; color: var(--white);">
+            Painel do Redator
+          </h1>
+          <p style="color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem;">
+            Acesso administrativo para publicação e edição dos artigos do blog.
+          </p>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label class="form-label" for="adminPasswordInput">Senha de Acesso</label>
+              <input
+                type="password"
+                id="adminPasswordInput"
+                class="form-control"
+                placeholder="Digite a senha de acesso..."
+                required
+                autocomplete="current-password"
+              />
+            </div>
+            <button type="submit" class="btn-admin primary" style="width: 100%; justify-content: center; padding: 0.85rem;">
+              Entrar no Painel
+            </button>
+            <p id="loginErrorMsg" style="color: #ff6b6b; font-size: 0.88rem; margin-top: 1rem; display: none;">
+              Senha incorreta. Tente novamente ou use <strong>conrado2026</strong>.
+            </p>
+          </form>
+        </div>
+
+        <!-- Tela Principal do Gerenciador de Artigos -->
+        <div id="dashboardView" style="display: none;">
+          <div class="admin-header-actions">
+            <div>
+              <span class="blog-header-badge">Painel Administrativo</span>
+              <h1 style="font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; margin: 0.5rem 0 0.25rem; color: var(--white);">
+                Gerenciador de Artigos
+              </h1>
+              <p style="color: var(--muted); margin: 0; font-size: 0.95rem;">
+                Adicione, modifique ou exclua artigos informativos exibidos aos pacientes.
+              </p>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+              <button id="btnNewArticle" class="btn-admin primary" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Novo Artigo
+              </button>
+              <button id="btnResetDefaults" class="btn-admin secondary" type="button" title="Restaurar artigos originais pré-carregados">
+                Restaurar Originais
+              </button>
+              <button id="btnLogout" class="btn-admin secondary" type="button">
+                Sair
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabela de Artigos -->
+          <div class="admin-card">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Artigo</th>
+                    <th>Categoria</th>
+                    <th>Autor / Especialista</th>
+                    <th>Publicação</th>
+                    <th style="text-align: right;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="articlesTableBody">
+                  <!-- Gerado dinamicamente -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal de Criação / Edição de Artigo -->
+    <div id="articleModal" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="modalHeading">Criar Novo Artigo</h2>
+          <button id="btnModalClose" class="close-btn" type="button" aria-label="Fechar janela">&times;</button>
+        </div>
+
+        <form id="articleForm">
+          <input type="hidden" id="fieldPostId" />
+
+          <div class="form-group">
+            <label class="form-label" for="fieldTitle">Título do Artigo *</label>
+            <input
+              type="text"
+              id="fieldTitle"
+              class="form-control"
+              required
+              placeholder="Ex: Saúde Pulmonar: Como Manter a Respiração Saudável"
+            />
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="fieldCategory">Categoria *</label>
+              <input
+                type="text"
+                id="fieldCategory"
+                class="form-control"
+                list="categoryList"
+                required
+                placeholder="Ex: Pneumologia"
+              />
+              <datalist id="categoryList">
+                <option value="Pneumologia" />
+                <option value="Odontologia" />
+                <option value="Exames de Imagem" />
+                <option value="Estética & Saúde" />
+                <option value="Pediatria" />
+                <option value="Clínica Geral" />
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldReadTime">Tempo Estimado de Leitura</label>
+              <input
+                type="text"
+                id="fieldReadTime"
+                class="form-control"
+                placeholder="Ex: 5 min de leitura"
+              />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="fieldAuthorName">Nome do Autor / Especialista</label>
+              <input
+                type="text"
+                id="fieldAuthorName"
+                class="form-control"
+                placeholder="Ex: Dra. Ana Cecília Conrado"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldAuthorRole">Especialidade / Cargo</label>
+              <input
+                type="text"
+                id="fieldAuthorRole"
+                class="form-control"
+                placeholder="Ex: Pneumologista"
+              />
+            </div>
+          </div>
+
+          <!-- Imagem de Capa do Artigo com Upload e Conversão WebP -->
+          <div class="form-group">
+            <label class="form-label" for="fieldCoverSelect">Imagem de Capa do Artigo</label>
+            <div class="image-upload-zone" id="coverDropZone">
+              <div class="image-preview-box" id="coverPreviewWrap" title="Clique para escolher uma imagem do seu computador" style="cursor: pointer;">
+                <img id="coverImgPreview" src="assets/clinica/consultorio-01.jpg" alt="Preview da Imagem" />
+                <div class="preview-overlay">Trocar Foto</div>
+              </div>
+              <div style="flex: 1; min-width: 0;">
+                <!-- Botão de Upload & Conversão para WebP -->
+                <div style="display: flex; gap: 0.65rem; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap;">
+                  <button
+                    type="button"
+                    id="btnUploadCover"
+                    class="btn-admin primary"
+                    style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 600;"
+                  >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Fazer Upload de Imagem (Auto .WebP)
+                  </button>
+                  <input
+                    type="file"
+                    id="fieldCoverFile"
+                    accept="image/*"
+                    style="display: none;"
+                  />
+                  <span style="font-size: 0.82rem; color: var(--muted);">ou arraste uma imagem aqui</span>
+                </div>
+
+                <!-- Status de Conversão e Upload -->
+                <div id="uploadStatusMsg" style="display: none; font-size: 0.82rem; margin-bottom: 0.6rem; padding: 0.5rem 0.75rem; border-radius: 6px;"></div>
+
+                <!-- Seleção padrão ou URL -->
+                <select id="fieldCoverSelect" class="form-control" style="margin-bottom: 0.5rem;">
+                  <option value="assets/clinica/fachada.jpg">Fachada da Clínica</option>
+                  <option value="assets/clinica/consultorio-01.jpg">Consultório 01 (Médico)</option>
+                  <option value="assets/clinica/consultorio-02.jpg">Consultório 02 (Odontológico)</option>
+                  <option value="assets/clinica/consultorio-03.jpg">Consultório 03</option>
+                  <option value="assets/clinica/consultorio-04.jpg">Consultório 04</option>
+                  <option value="assets/clinica/consultorio-05.jpg">Consultório 05</option>
+                  <option value="assets/clinica/tomografo.jpg">Tomografia 3D / Radiologia</option>
+                  <option value="assets/clinica/recepcao-hall.jpg">Recepção & Hall</option>
+                  <option value="assets/clinica/sala-espera.jpg">Sala de Espera</option>
+                  <option value="assets/clinica/sala-exames.jpg">Sala de Exames</option>
+                  <option value="assets/clinica/sala-atendimento-01.jpg">Sala de Atendimento 01</option>
+                  <option value="assets/clinica/sala-atendimento-02.jpg">Sala de Atendimento 02</option>
+                  <option value="assets/clinica/corredor-clinica.jpg">Mezanino e Corredor</option>
+                  <option value="assets/equipe-fundadoras.jpeg">Equipe / Fundadoras</option>
+                  <option value="custom">Inserir caminho personalizado ou Nuvem Supabase...</option>
+                </select>
+                <input
+                  type="text"
+                  id="fieldCoverCustom"
+                  class="form-control"
+                  placeholder="https://afyabfzgxxkczjlrnypd.supabase.co/storage/... ou assets/clinica/..."
+                  style="display: none;"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Status de Publicação & Agendamento de Matéria -->
+          <div class="form-group" style="padding: 1.15rem; background: rgba(85, 199, 191, 0.05); border: 1px solid rgba(85, 199, 191, 0.25); border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
+            <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem; color: var(--teal); font-weight: 600; margin-bottom: 0.75rem;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              Publicação & Agendamento
+            </label>
+
+            <div style="display: flex; gap: 1.75rem; align-items: center; flex-wrap: wrap;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--white); font-size: 0.95rem;">
+                <input type="radio" name="publishScheduleMode" id="modeImmediate" value="immediate" checked />
+                <span>Publicar Imediatamente</span>
+              </label>
+
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--white); font-size: 0.95rem;">
+                <input type="radio" name="publishScheduleMode" id="modeScheduled" value="scheduled" />
+                <span>Agendar Publicação</span>
+              </label>
+            </div>
+
+            <!-- Seção de data e hora do agendamento -->
+            <div id="scheduleDateTimePickerWrap" style="display: none; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed rgba(255, 255, 255, 0.15);">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; align-items: end;">
+                <div>
+                  <label class="form-label" for="fieldScheduledDateTime" style="font-size: 0.85rem; margin-bottom: 0.35rem;">
+                    Data e Hora do Agendamento *
+                  </label>
+                  <input
+                    type="datetime-local"
+                    id="fieldScheduledDateTime"
+                    class="form-control"
+                    style="color-scheme: dark;"
+                  />
+                </div>
+                <p style="margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.5;">
+                  A matéria ficará como <strong>Agendada</strong> e só aparecerá para os visitantes do blog na data e horário marcados.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldExcerpt">Resumo Curto (Exibido no Card do Artigo) *</label>
+            <textarea
+              id="fieldExcerpt"
+              class="form-control"
+              rows="2"
+              required
+              placeholder="Resumo objetivo de 2 a 3 linhas sobre o assunto abordado..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldTldr">Ponto em Destaque / TL;DR (Exibido no Topo da Leitura)</label>
+            <textarea
+              id="fieldTldr"
+              class="form-control"
+              rows="2"
+              placeholder="Resumo principal com a dica ou orientação médica mais importante..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fieldContent">
+              Conteúdo Completo do Artigo (Aceita tags HTML: &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;) *
+            </label>
+            <textarea
+              id="fieldContent"
+              class="form-control"
+              rows="10"
+              required
+              placeholder="Escreva ou cole aqui os tópicos e parágrafos do artigo..."
+            ></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="button" id="btnModalCancel" class="btn-admin secondary">Cancelar</button>
+            <button type="submit" class="btn-admin primary">Salvar Artigo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module">
+      import {
+        getBlogPosts,
+        saveOrUpdateBlogPost,
+        deleteBlogPost,
+        resetToInitialPosts,
+        slugify,
+        convertImageToWebP,
+        uploadWebPToSupabase,
+        formatScheduleDateTime,
+        formatPostDate,
+        parsePostDate
+      } from "./blog-data.js";
+
+      const AUTH_KEY = "conrado_admin_logged";
+      const VALID_PASSWORDS = ["conrado2026", "admin", "conrado"];
+
+      const loginView = document.getElementById("loginView");
+      const dashboardView = document.getElementById("dashboardView");
+      const loginForm = document.getElementById("loginForm");
+      const loginPasswordInput = document.getElementById("adminPasswordInput");
+      const loginErrorMsg = document.getElementById("loginErrorMsg");
+      const btnLogout = document.getElementById("btnLogout");
+
+      const tableBody = document.getElementById("articlesTableBody");
+      const btnNewArticle = document.getElementById("btnNewArticle");
+      const btnResetDefaults = document.getElementById("btnResetDefaults");
+
+      // Modal Elements
+      const modal = document.getElementById("articleModal");
+      const modalHeading = document.getElementById("modalHeading");
+      const btnModalClose = document.getElementById("btnModalClose");
+      const btnModalCancel = document.getElementById("btnModalCancel");
+      const articleForm = document.getElementById("articleForm");
+
+      // Form Fields
+      const fieldPostId = document.getElementById("fieldPostId");
+      const fieldTitle = document.getElementById("fieldTitle");
+      const fieldCategory = document.getElementById("fieldCategory");
+      const fieldReadTime = document.getElementById("fieldReadTime");
+      const fieldAuthorName = document.getElementById("fieldAuthorName");
+      const fieldAuthorRole = document.getElementById("fieldAuthorRole");
+
+      // Cover & Upload
+      const coverDropZone = document.getElementById("coverDropZone");
+      const coverPreviewWrap = document.getElementById("coverPreviewWrap");
+      const btnUploadCover = document.getElementById("btnUploadCover");
+      const fieldCoverFile = document.getElementById("fieldCoverFile");
+      const uploadStatusMsg = document.getElementById("uploadStatusMsg");
+      const fieldCoverSelect = document.getElementById("fieldCoverSelect");
+      const fieldCoverCustom = document.getElementById("fieldCoverCustom");
+      const coverImgPreview = document.getElementById("coverImgPreview");
+
+      // Publicação & Agendamento
+      const modeImmediate = document.getElementById("modeImmediate");
+      const modeScheduled = document.getElementById("modeScheduled");
+      const scheduleDateTimePickerWrap = document.getElementById("scheduleDateTimePickerWrap");
+      const fieldScheduledDateTime = document.getElementById("fieldScheduledDateTime");
+
+      // Conteúdo
+      const fieldExcerpt = document.getElementById("fieldExcerpt");
+      const fieldTldr = document.getElementById("fieldTldr");
+      const fieldContent = document.getElementById("fieldContent");
+
+      // Utilitário para formatar Date para input datetime-local (YYYY-MM-DDTHH:mm)
+      function toDatetimeLocalString(date) {
+        const d = new Date(date);
+        const pad = (n) => String(n).padStart(2, "0");
+        const year = d.getFullYear();
+        const month = pad(d.getMonth() + 1);
+        const day = pad(d.getDate());
+        const hours = pad(d.getHours());
+        const minutes = pad(d.getMinutes());
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+      }
+
+      // Autenticação
+      function isLogged() {
+        return sessionStorage.getItem(AUTH_KEY) === "true";
+      }
+
+      function updateView() {
+        if (isLogged()) {
+          loginView.style.display = "none";
+          dashboardView.style.display = "block";
+          renderTable();
+        } else {
+          loginView.style.display = "block";
+          dashboardView.style.display = "none";
+          loginPasswordInput.value = "";
+          loginErrorMsg.style.display = "none";
+        }
+      }
+
+      loginForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pwd = loginPasswordInput.value.trim();
+        if (VALID_PASSWORDS.includes(pwd)) {
+          sessionStorage.setItem(AUTH_KEY, "true");
+          updateView();
+        } else {
+          loginErrorMsg.style.display = "block";
+        }
+      });
+
+      btnLogout?.addEventListener("click", () => {
+        sessionStorage.removeItem(AUTH_KEY);
+        updateView();
+      });
+
+      // Alternância de modo de publicação / agendamento
+      function toggleScheduleMode() {
+        if (modeScheduled.checked) {
+          scheduleDateTimePickerWrap.style.display = "block";
+          if (!fieldScheduledDateTime.value) {
+            // Sugere amanhã às 09:00
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(9, 0, 0, 0);
+            fieldScheduledDateTime.value = toDatetimeLocalString(tomorrow);
+          }
+        } else {
+          scheduleDateTimePickerWrap.style.display = "none";
+        }
+      }
+
+      modeImmediate?.addEventListener("change", toggleScheduleMode);
+      modeScheduled?.addEventListener("change", toggleScheduleMode);
+
+      // Upload de Imagem e Conversão Automática para WebP
+      btnUploadCover?.addEventListener("click", () => fieldCoverFile?.click());
+      coverPreviewWrap?.addEventListener("click", () => fieldCoverFile?.click());
+
+      fieldCoverFile?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          await processAndUploadImage(file);
+          fieldCoverFile.value = "";
+        }
+      });
+
+      // Drag & Drop no box de imagem
+      ["dragenter", "dragover"].forEach((evtName) => {
+        coverDropZone?.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          coverDropZone.style.borderColor = "var(--teal)";
+          coverDropZone.style.background = "rgba(85, 199, 191, 0.08)";
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evtName) => {
+        coverDropZone?.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          coverDropZone.style.borderColor = "";
+          coverDropZone.style.background = "";
+        });
+      });
+
+      coverDropZone?.addEventListener("drop", async (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) await processAndUploadImage(file);
+      });
+
+      async function processAndUploadImage(file) {
+        if (!file.type.startsWith("image/")) {
+          alert("Por favor selecione um arquivo de imagem válido (JPG, PNG, WEBP, etc.).");
+          return;
+        }
+
+        uploadStatusMsg.style.display = "block";
+        uploadStatusMsg.style.background = "rgba(85, 199, 191, 0.15)";
+        uploadStatusMsg.style.border = "1px solid rgba(85, 199, 191, 0.35)";
+        uploadStatusMsg.style.color = "var(--teal)";
+        uploadStatusMsg.innerHTML = `⏳ Convertendo "${file.name}" para WebP...`;
+
+        try {
+          btnUploadCover.disabled = true;
+          const { blob, fileName, originalSize, webpSize, savingsPercent } = await convertImageToWebP(file);
+
+          uploadStatusMsg.innerHTML = `☁️ Enviando imagem WebP otimizada (${(webpSize / 1024).toFixed(1)} KB, -${savingsPercent}%) para o Supabase...`;
+
+          const { publicUrl } = await uploadWebPToSupabase(blob, fileName);
+
+          uploadStatusMsg.style.background = "rgba(34, 197, 94, 0.15)";
+          uploadStatusMsg.style.border = "1px solid rgba(34, 197, 94, 0.4)";
+          uploadStatusMsg.style.color = "#4ade80";
+          uploadStatusMsg.innerHTML = `✅ Imagem WebP enviada com sucesso! Economia de ${savingsPercent}% (${(originalSize / 1024).toFixed(0)} KB ➔ ${(webpSize / 1024).toFixed(0)} KB)`;
+
+          // Atualiza formulário e preview
+          fieldCoverSelect.value = "custom";
+          fieldCoverCustom.style.display = "block";
+          fieldCoverCustom.value = publicUrl;
+          coverImgPreview.src = publicUrl;
+        } catch (err) {
+          console.error("Erro no upload da imagem:", err);
+          uploadStatusMsg.style.background = "rgba(239, 68, 68, 0.15)";
+          uploadStatusMsg.style.border = "1px solid rgba(239, 68, 68, 0.4)";
+          uploadStatusMsg.style.color = "#f87171";
+          uploadStatusMsg.innerHTML = `❌ Falha ao processar ou enviar imagem: ${err.message}`;
+        } finally {
+          btnUploadCover.disabled = false;
+        }
+      }
+
+      // Renderização da Tabela de Artigos
+      async function renderTable() {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--muted); padding: 2rem;">
+              Carregando artigos da nuvem...
+            </td>
+          </tr>
+        `;
+
+        const posts = await getBlogPosts({ includeScheduled: true });
+        if (!posts || posts.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--muted); padding: 3rem;">
+                Nenhum artigo cadastrado no momento. Clique em <strong>Novo Artigo</strong> para publicar.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = posts
+          .map(
+            (p) => `
+          <tr>
+            <td>
+              <div class="table-post-item">
+                <img class="table-post-thumb" src="${p.coverImage || 'assets/clinica/consultorio-01.jpg'}" alt="${p.title}" />
+                <div>
+                  <strong style="display: block; color: var(--white); font-size: 0.95rem;">${p.title}</strong>
+                  <a href="artigo.html?slug=${encodeURIComponent(p.slug)}&preview=true" target="_blank" style="color: var(--teal); font-size: 0.8rem; text-decoration: none;">
+                    Visualizar no site ↗
+                  </a>
+                </div>
+              </div>
+            </td>
+            <td><span class="post-badge">${p.category || 'Geral'}</span></td>
+            <td style="color: var(--muted); font-size: 0.9rem;">${p.author?.name || 'Clínica Conrado'}</td>
+            <td>
+              ${p.isScheduled
+                ? `<span class="post-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem;">
+                     <span>⏰</span> Agendado (${formatScheduleDateTime(p.rawPublishedAt || p.publishedAt)})
+                   </span>`
+                : `<span style="display: inline-flex; align-items: center; gap: 0.35rem; color: #34d399; font-size: 0.85rem;">
+                     <span>✅</span> Publicado (${p.publishedAt || '-'})
+                   </span>`
+              }
+            </td>
+            <td style="text-align: right;">
+              <div class="table-actions" style="justify-content: flex-end;">
+                <button class="btn-admin secondary btn-edit" data-id="${p.id}" type="button" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+                  Editar
+                </button>
+                <button class="btn-admin danger btn-delete" data-id="${p.id}" type="button" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+                  Excluir
+                </button>
+              </div>
+            </td>
+          </tr>
+        `
+          )
+          .join("");
+
+        // Vincula botões de ação
+        tableBody.querySelectorAll(".btn-edit").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const post = posts.find((item) => String(item.id) === String(id));
+            if (post) openModal(post);
+          });
+        });
+
+        tableBody.querySelectorAll(".btn-delete").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.id;
+            const post = posts.find((item) => String(item.id) === String(id));
+            if (confirm(`Tem certeza que deseja excluir o artigo "${post?.title}"?`)) {
+              btn.textContent = "...";
+              btn.disabled = true;
+              await deleteBlogPost(id);
+              await renderTable();
+            }
+          });
+        });
+      }
+
+      // Preview de Capa via dropdown ou custom input
+      fieldCoverSelect?.addEventListener("change", () => {
+        if (fieldCoverSelect.value === "custom") {
+          fieldCoverCustom.style.display = "block";
+          coverImgPreview.src = fieldCoverCustom.value || "assets/clinica/consultorio-01.jpg";
+        } else {
+          fieldCoverCustom.style.display = "none";
+          coverImgPreview.src = fieldCoverSelect.value;
+        }
+      });
+
+      fieldCoverCustom?.addEventListener("input", () => {
+        coverImgPreview.src = fieldCoverCustom.value;
+      });
+
+      // Modal de Criação / Edição
+      function openModal(post = null) {
+        uploadStatusMsg.style.display = "none";
+
+        if (post) {
+          modalHeading.textContent = "Editar Artigo";
+          fieldPostId.value = post.id;
+          fieldTitle.value = post.title || "";
+          fieldCategory.value = post.category || "";
+          fieldReadTime.value = post.readTime || "";
+          fieldAuthorName.value = post.author?.name || "Clínica Conrado Almeida";
+          fieldAuthorRole.value = post.author?.role || "Corpo Clínico & Equipe Integrada";
+
+          // Configura Agendamento
+          if (post.isScheduled) {
+            modeScheduled.checked = true;
+            scheduleDateTimePickerWrap.style.display = "block";
+            const dateObj = parsePostDate(post.rawPublishedAt || post.publishedAt);
+            if (dateObj) {
+              fieldScheduledDateTime.value = toDatetimeLocalString(dateObj);
+            }
+          } else {
+            modeImmediate.checked = true;
+            scheduleDateTimePickerWrap.style.display = "none";
+            fieldScheduledDateTime.value = "";
+          }
+
+          // Configura Capa
+          const isStandardOption = Array.from(fieldCoverSelect.options).some(
+            (opt) => opt.value === post.coverImage
+          );
+          if (isStandardOption) {
+            fieldCoverSelect.value = post.coverImage;
+            fieldCoverCustom.style.display = "none";
+            fieldCoverCustom.value = "";
+            coverImgPreview.src = post.coverImage;
+          } else {
+            fieldCoverSelect.value = "custom";
+            fieldCoverCustom.style.display = "block";
+            fieldCoverCustom.value = post.coverImage || "";
+            coverImgPreview.src = post.coverImage || "assets/clinica/consultorio-01.jpg";
+          }
+
+          fieldExcerpt.value = post.excerpt || "";
+          fieldTldr.value = post.tldr || "";
+          fieldContent.value = post.content || "";
+        } else {
+          modalHeading.textContent = "Criar Novo Artigo";
+          articleForm.reset();
+          fieldPostId.value = "";
+          fieldAuthorName.value = "Clínica Conrado Almeida";
+          fieldAuthorRole.value = "Corpo Clínico & Equipe Integrada";
+          modeImmediate.checked = true;
+          scheduleDateTimePickerWrap.style.display = "none";
+          fieldScheduledDateTime.value = "";
+          fieldCoverSelect.value = "assets/clinica/consultorio-01.jpg";
+          fieldCoverCustom.style.display = "none";
+          coverImgPreview.src = "assets/clinica/consultorio-01.jpg";
+        }
+
+        modal.style.display = "flex";
+      }
+
+      function closeModal() {
+        modal.style.display = "none";
+      }
+
+      btnNewArticle?.addEventListener("click", () => openModal(null));
+      btnModalClose?.addEventListener("click", closeModal);
+      btnModalCancel?.addEventListener("click", closeModal);
+
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // Salvar Artigo
+      articleForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const submitBtn = articleForm.querySelector("button[type='submit']");
+        const originalText = submitBtn ? submitBtn.textContent : "Salvar Artigo";
+
+        // Validação de agendamento
+        let finalPublishedAt;
+        if (modeScheduled.checked) {
+          if (!fieldScheduledDateTime.value) {
+            alert("Por favor selecione a data e o horário desejados para o agendamento da matéria.");
+            fieldScheduledDateTime.focus();
+            return;
+          }
+          finalPublishedAt = new Date(fieldScheduledDateTime.value).toISOString();
+        } else {
+          // Se for edição de post já publicado anteriormente, preserva ou atualiza
+          const id = fieldPostId.value.trim();
+          const existingPost = id ? (await getBlogPosts({ includeScheduled: true })).find(p => String(p.id) === String(id)) : null;
+          if (existingPost && !existingPost.isScheduled && existingPost.rawPublishedAt) {
+            finalPublishedAt = existingPost.rawPublishedAt;
+          } else {
+            finalPublishedAt = new Date().toISOString();
+          }
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Salvando na Nuvem...";
+        }
+
+        const id = fieldPostId.value.trim();
+        const coverImage =
+          fieldCoverSelect.value === "custom"
+            ? fieldCoverCustom.value.trim() || "assets/clinica/consultorio-01.jpg"
+            : fieldCoverSelect.value;
+
+        const postData = {
+          id: id || undefined,
+          title: fieldTitle.value.trim(),
+          category: fieldCategory.value.trim(),
+          publishedAt: finalPublishedAt,
+          rawPublishedAt: finalPublishedAt,
+          readTime: fieldReadTime.value.trim() || "5 min de leitura",
+          author: {
+            name: fieldAuthorName.value.trim() || "Clínica Conrado Almeida",
+            role: fieldAuthorRole.value.trim() || "Corpo Clínico & Equipe Integrada",
+            avatar: "imgs/logoconrado.png"
+          },
+          coverImage,
+          excerpt: fieldExcerpt.value.trim(),
+          tldr: fieldTldr.value.trim(),
+          content: fieldContent.value.trim()
+        };
+
+        try {
+          await saveOrUpdateBlogPost(postData);
+          closeModal();
+          await renderTable();
+        } catch (err) {
+          alert(`Erro ao salvar artigo na nuvem: ${err.message}`);
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
+        }
+      });
+
+      // Restaurar Artigos Originais
+      btnResetDefaults?.addEventListener("click", async () => {
+        if (
+          confirm(
+            "Deseja restaurar os 4 artigos originais de exemplo? Quaisquer alterações feitas nesses artigos serão redefinidas."
+          )
+        ) {
+          btnResetDefaults.textContent = "Restaurando...";
+          btnResetDefaults.disabled = true;
+          try {
+            await resetToInitialPosts();
+          } finally {
+            btnResetDefaults.textContent = "Restaurar Originais";
+            btnResetDefaults.disabled = false;
+          }
+          await renderTable();
+        }
+      });
+
+      // Inicialização
+      updateView();
+    </script>
+  </body>
+</html>
