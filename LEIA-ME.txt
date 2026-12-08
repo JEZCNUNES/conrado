@@ -1,0 +1,7 @@
+PARTE 1 de 3 - arquivos da pasta "agenda" (8 arquivos)
+
+1. No GitHub, abra o repositorio "conrado".
+2. Clique na pasta "agenda" para entrar nela.
+3. Clique em "Add file" > "Upload files".
+4. Arraste os 8 arquivos desta pasta (nao precisa do LEIA-ME).
+5. Clique em "Commit changes".
