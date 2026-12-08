@@ -232,6 +232,81 @@ begin
 end;
 $$;
 
+-- Cria (ou troca a senha de) um login da recepção SEM precisar de e-mail.
+-- Uso exclusivo da administração, no SQL Editor:
+--   select public.agenda_create_staff('admin', 'sua-senha', false);
+-- O 3º valor diz se o site deve pedir uma senha nova no primeiro acesso
+-- (true) ou não (false). O Supabase exige um e-mail por trás:
+-- ele é gerado automaticamente (usuario@agenda.clinicaconradoalmeida.com.br)
+-- e nunca é usado para enviar mensagens.
+drop function if exists public.agenda_create_staff(text, text);
+create or replace function public.agenda_create_staff(
+  p_username            text,
+  p_password            text,
+  p_force_change        boolean default true
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_name  text := lower(btrim(coalesce(p_username, '')));
+  v_email text;
+  v_id    uuid;
+  v_hash  text;
+begin
+  if v_name !~ '^[a-z0-9._-]{3,32}$' then
+    raise exception 'Usuário inválido: use de 3 a 32 letras minúsculas, números, ponto, hífen ou sublinhado.';
+  end if;
+  if length(coalesce(p_password, '')) < 4 then
+    raise exception 'A senha precisa ter pelo menos 4 caracteres.';
+  end if;
+
+  v_email := v_name || '@agenda.clinicaconradoalmeida.com.br';
+  v_hash  := extensions.crypt(p_password, extensions.gen_salt('bf'));
+
+  select sa.user_id into v_id from public.staff_accounts sa where sa.username = v_name;
+  if v_id is null then
+    select u.id into v_id from auth.users u where lower(u.email) = v_email;
+  end if;
+
+  if v_id is null then
+    v_id := gen_random_uuid();
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change
+    ) values (
+      '00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', v_email, v_hash, now(),
+      '{"provider":"email","providers":["email"]}'::jsonb, jsonb_build_object('username', v_name), now(), now(),
+      '', '', '', ''
+    );
+    insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (v_id::text, v_id,
+            jsonb_build_object('sub', v_id::text, 'email', v_email, 'email_verified', true),
+            'email', now(), now(), now());
+  else
+    update auth.users
+       set encrypted_password = v_hash,
+           email_confirmed_at = coalesce(email_confirmed_at, now()),
+           updated_at = now()
+     where id = v_id;
+  end if;
+
+  insert into public.staff_accounts as sa (user_id, username, initial_password_hash)
+  values (v_id, v_name, case when p_force_change then v_hash end)
+  on conflict (user_id) do update
+    set username                 = excluded.username,
+        initial_password_hash    = excluded.initial_password_hash,
+        is_active                = true,
+        can_edit_agenda          = true,
+        can_manage_professionals = true;
+
+  return format('Pronto! Login "%s" ativo. Entre no site em Agendamento com esse usuário e a senha.', v_name);
+end;
+$$;
+
 -- ---------------------------------------------------------------------
 -- 5. Gravação da agenda (única porta de escrita)
 --    • valida a permissão dentro da função;
@@ -548,6 +623,7 @@ revoke all on function public.is_agenda_editor()                              fr
 revoke all on function public.agenda_login_email(text)                        from public;
 revoke all on function public.agenda_my_account()                             from public;
 revoke all on function public.agenda_register_staff(text, text, boolean)      from public, anon, authenticated;
+revoke all on function public.agenda_create_staff(text, text, boolean)         from public, anon, authenticated;
 revoke all on function public.save_attendance_changes(bigint, date[], date[], jsonb) from public, anon;
 revoke all on function public.is_professional_manager()                       from public;
 revoke all on function public.get_professional_details(bigint)                from public, anon;

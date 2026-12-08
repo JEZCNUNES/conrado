@@ -19,35 +19,23 @@ Tudo aqui é feito **pelo navegador**, sem digitar comandos.
 
 Entre em <https://supabase.com/dashboard> e abra o projeto da clínica.
 
-### 1.1 Criar as tabelas
 1. Menu da esquerda → **SQL Editor** → **New query**.
-2. Abra o arquivo `supabase/migrations/20261207120000_agenda_atendimentos.sql` no Bloco de Notas, copie tudo, cole no Supabase e clique em **Run**.
-3. Faça o mesmo com `supabase/migrations/20261207120100_seed_professionals.sql` (cadastra os 30 profissionais).
+2. Abra o arquivo **agenda-supabase-completo.sql** (enviado à parte, fora do GitHub) no Bloco de Notas, copie tudo, cole no Supabase e clique em **Run**.
 
-Os dois arquivos podem ser executados de novo sem estragar nada nem duplicar profissionais.
+Pronto: isso cria as tabelas, os 30 profissionais e o login da recepção (**usuário `admin`**, com a senha escrita na última linha do arquivo). Não precisa criar conta nem e-mail.
+Pode rodar o arquivo de novo sem estragar nada nem duplicar profissionais.
 
-### 1.2 Fechar o cadastro público
-**Authentication → Sign In / Providers** → desligue **Allow new users to sign up** → **Save**.
-Assim ninguém consegue criar conta pelo site.
+**Trocar a senha do admin** (ou criar outro login, ex.: `recepcao2`): no SQL Editor, rode
 
-### 1.3 Criar a conta da recepção (usuário `admin`)
-1. **Authentication → Users → Add user → Create new user**.
-2. E-mail: um e-mail da clínica, por exemplo `recepcao@clinicaconradoalmeida.com.br`
-   (a recepcionista **não** digita esse e-mail; ela entra só com `admin`).
-3. Senha: crie uma **senha temporária** forte (não use 1235). Marque **Auto Confirm User**. Clique em **Create user**.
-4. Volte ao **SQL Editor**, cole a linha abaixo trocando o e-mail pelo que você usou e clique em **Run**:
+```sql
+select public.agenda_create_staff('admin', 'nova-senha', false);
+```
 
-   ```sql
-   select public.agenda_register_staff('admin', 'recepcao@clinicaconradoalmeida.com.br');
-   ```
+**Bloquear um login:** **Table Editor → staff_accounts** → desmarque `is_active`.
 
-5. Passe a senha temporária para a recepcionista. No primeiro acesso, o site obriga a criar uma senha nova. Enquanto ela não trocar, a conta não consegue gravar nada.
+**Recomendado (opcional):** **Authentication → Sign In / Providers** → desligue **Allow new users to sign up**. Mesmo ligado, quem criar conta sozinho não consegue mexer na agenda; desligar só deixa tudo mais fechado.
 
-Para criar outra recepcionista, repita os passos com outro e-mail e outro usuário (ex.: `recepcao2`).
-Para bloquear uma conta: **Table Editor → staff_accounts** → desmarque `is_active`.
-Se ela esquecer a senha: **Authentication → Users** → na conta → **Send password recovery** ou defina uma nova senha temporária e rode o passo 4 de novo.
-
-### 1.4 Conferir o tempo real
+### Conferir o tempo real
 **Database → Publications → supabase_realtime**: as tabelas `professional_attendance_days` e `professionals` devem estar ligadas. A migração já faz isso; é só conferir.
 
 ---
@@ -73,7 +61,7 @@ Esta pasta já está pronta para o GitHub: o modo demonstração local não vem 
 
 ## 4. Como a recepção usa
 
-1. No site, clique em **Agendamento** (no menu do computador ou no menu ☰ do celular).
+1. No site, clique em **Agenda** (no menu do computador ou no menu ☰ do celular).
 2. Entre com **Usuário** e **Senha** (há um botão para mostrar/ocultar a senha).
 3. Procure o profissional (pode digitar sem acento: "cecilia", "cardio"…).
 4. Toque/clique nos dias do calendário para marcar ou desmarcar. Dá para passar de mês e marcar vários dias.
@@ -101,7 +89,7 @@ Também é possível editar pelo Supabase em **Table Editor → professionals** 
 
 ## 5. Segurança (o que o banco garante)
 
-- Só contas cadastradas em `staff_accounts`, ativas e com a senha já trocada, conseguem gravar.
+- Só logins cadastrados em `staff_accounts` e ativos conseguem gravar.
 - Gravações só acontecem pela função `save_attendance_changes`, que confere a permissão por dentro. A tabela não aceita gravação direta.
 - O público lê apenas o necessário para o carrossel: nome, especialidade, foto e datas de hoje em diante. Dados internos e clínicas de exames não são públicos.
 - Cada profissional tem no máximo um registro por data (chave única). Repetir o salvamento não duplica.
