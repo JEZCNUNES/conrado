@@ -1,0 +1,379 @@
+// Seção pública "Próximos atendimentos" (página inicial):
+// filtros por período, calendário com as fotos dos profissionais nos dias,
+// lista compacta por profissional e janela com as datas de cada profissional.
+// Carrega ao abrir, atualiza sozinha pelo Supabase Realtime e reconsulta ao reconectar.
+import { getBackend } from './backend.js';
+import { CLINIC_WHATSAPP } from './config.js';
+import {
+  todayISO, addDaysISO, weekdayOf, monthKey, addMonths, daysInMonth, monthLabel, longDateLabel,
+  dayMonthLabel, matchesSearch, h, avatar, debounce, isoToUTC
+} from './utils.js';
+
+const EMPTY_TEXT = 'Novos dias de atendimento serão divulgados em breve';
+const WD = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const WD_FULL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const fmtWdShort = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' });
+const wdShort = (iso) => { const s = fmtWdShort.format(isoToUTC(iso)).replace('.', ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+const chipLabel = (iso) => `${wdShort(iso)} ${dayMonthLabel(iso)}`;
+const PERIOD = { morning: 'Manhã', afternoon: 'Tarde' };
+const periodChip = (iso, period) => (PERIOD[period] ? `${wdShort(iso)} · ${PERIOD[period]} ${dayMonthLabel(iso)}` : chipLabel(iso));
+const periodText = (period) => (PERIOD[period] ? ` (${PERIOD[period].toLowerCase()})` : '');
+
+const root = document.getElementById('proximos-atendimentos');
+if (root) init();
+
+function init() {
+  const $ = (sel) => root.querySelector(sel);
+  const els = {
+    chips: $('.pa-chips'), search: $('#paSearch'), summary: $('.pa-summary'),
+    calMonth: $('.pa-cal-month'), calGrid: $('.pa-cal-grid'), calPrev: $('.pa-cal-prev'), calNext: $('.pa-cal-next'),
+    calHint: $('.pa-cal-hint'), list: $('.pa-list'), empty: $('.pa-empty'), status: $('.pa-status'), body: $('.pa-body')
+  };
+  const dlg = document.getElementById('paProDialog');
+
+  const state = {
+    items: [],            // { professional_id, attendance_date, name, specialty, photo_url, sort_order }
+    mode: 'week',         // week | next | month | all | custom
+    start: null, end: null,
+    anchor: null,         // 1º clique no calendário (escolha de período)
+    query: '',
+    month: monthKey(todayISO()),
+    focusDate: todayISO(),
+    userPicked: false,
+    dlgPro: null, dlgMonth: null
+  };
+  let api = null, loading = false, again = false, lastToday = todayISO();
+
+  // ---------- Períodos ----------
+  function rangeFor(mode) {
+    const t = todayISO();
+    const endOfWeek = addDaysISO(t, (7 - weekdayOf(t)) % 7); // domingo
+    if (mode === 'week') return [t, endOfWeek];
+    if (mode === 'next') return [addDaysISO(endOfWeek, 1), addDaysISO(endOfWeek, 7)];
+    if (mode === 'month') return [t, `${monthKey(t)}-${String(daysInMonth(monthKey(t))).padStart(2, '0')}`];
+    if (mode === 'all') return [t, null];
+    return [state.start, state.end];
+  }
+  function setMode(mode, { fromUser = true } = {}) {
+    state.mode = mode;
+    state.anchor = null;
+    if (mode !== 'custom') {
+      [state.start, state.end] = rangeFor(mode);
+      if (mode === 'next') state.month = monthKey(state.start);
+      else state.month = monthKey(todayISO());
+    }
+    if (fromUser) state.userPicked = true;
+    renderAll();
+  }
+
+  const visibleItems = () => state.items.filter((it) => it.attendance_date >= todayISO() && matchesSearch(it, state.query));
+  const inRange = (d) => d >= state.start && (!state.end || d <= state.end);
+
+  // ---------- Filtros ----------
+  els.chips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode]');
+    if (b) setMode(b.dataset.mode);
+  });
+  els.search.addEventListener('input', debounce(() => { state.query = els.search.value; renderAll(); }, 120));
+
+  function renderChips() {
+    els.chips.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
+    const custom = els.chips.querySelector('.pa-chip-custom');
+    if (state.mode === 'custom') {
+      custom.hidden = false;
+      custom.querySelector('span').textContent = state.start === state.end
+        ? chipLabel(state.start) : `${chipLabel(state.start)} a ${chipLabel(state.end)}`;
+    } else custom.hidden = true;
+  }
+  els.chips.querySelector('.pa-chip-clear').addEventListener('click', () => setMode('week'));
+
+  // ---------- Calendário com fotos ----------
+  function byDate(list) {
+    const m = new Map();
+    for (const it of list) { if (!m.has(it.attendance_date)) m.set(it.attendance_date, []); m.get(it.attendance_date).push(it); }
+    return m;
+  }
+
+  function renderCalendar() {
+    const ym = state.month, t = todayISO();
+    const map = byDate(visibleItems());
+    els.calMonth.textContent = monthLabel(ym);
+    els.calPrev.disabled = ym <= monthKey(t);
+    if (monthKey(state.focusDate) !== ym) state.focusDate = ym === monthKey(t) ? t : `${ym}-01`;
+    const head = h('div', { role: 'row', class: 'pa-cal-row' },
+      WD.map((w, i) => h('span', { role: 'columnheader', class: 'pa-cal-wd', 'aria-label': WD_FULL[i], text: w })));
+    const cells = [];
+    const lead = weekdayOf(`${ym}-01`);
+    for (let i = 0; i < lead; i++) cells.push(h('span', { role: 'gridcell', class: 'pa-cal-cell' }));
+    for (let n = 1; n <= daysInMonth(ym); n++) {
+      const d = `${ym}-${String(n).padStart(2, '0')}`;
+      const pros = map.get(d) || [];
+      const past = d < t;
+      const cls = ['pa-day'];
+      if (pros.length) cls.push('has-pros');
+      if (past) cls.push('is-past');
+      if (d === t) cls.push('is-today');
+      if (state.start && inRange(d) && !past) cls.push('in-range');
+      if (d === state.start) cls.push('is-start');
+      if (d === (state.end || state.start)) cls.push('is-end');
+      const faces = h('span', { class: 'pa-faces', 'aria-hidden': 'true' },
+        pros.slice(0, 2).map((it) => avatar(it, `ag-avatar pa-face${PERIOD[it.period] ? ' is-half' : ''}`)),
+        pros.length > 2 ? h('span', { class: 'pa-more', text: `+${pros.length - 2}` }) : null);
+      const label = `${longDateLabel(d)}${d === t ? ', hoje' : ''}: ${pros.length
+        ? `${pros.length} profissiona${pros.length > 1 ? 'is' : 'l'} — ${pros.map((p) => p.name + periodText(p.period)).join(', ')}` : 'sem atendimentos'}`;
+      cells.push(h('span', { role: 'gridcell', class: 'pa-cal-cell' },
+        h('button', {
+          type: 'button', class: cls.join(' '), dataset: { date: d }, 'aria-label': label,
+          'aria-disabled': past ? 'true' : null, 'aria-pressed': String(!!(state.start && state.mode === 'custom' && inRange(d))),
+          tabindex: d === state.focusDate ? '0' : '-1'
+        }, h('span', { class: 'pa-day-num', text: n }), pros.length ? faces : null)));
+    }
+    while (cells.length % 7) cells.push(h('span', { role: 'gridcell', class: 'pa-cal-cell' }));
+    const rows = [];
+    for (let i = 0; i < cells.length; i += 7) rows.push(h('div', { role: 'row', class: 'pa-cal-row' }, cells.slice(i, i + 7)));
+    els.calGrid.replaceChildren(head, ...rows);
+    els.calHint.textContent = state.anchor
+      ? 'Agora toque no último dia do período (ou no mesmo dia para ver só ele).'
+      : 'Toque num dia para ver quem atende. Toque em dois dias para escolher um período.';
+  }
+
+  function pickDate(d) {
+    if (d < todayISO()) return;
+    if (!state.anchor) {
+      state.anchor = d; state.start = d; state.end = d;
+    } else {
+      if (d < state.anchor) { state.start = d; state.end = state.anchor; } else { state.start = state.anchor; state.end = d; }
+      state.anchor = null;
+    }
+    state.mode = 'custom'; state.userPicked = true; state.focusDate = d;
+    renderAll();
+    els.calGrid.querySelector(`[data-date="${d}"]`)?.focus({ preventScroll: true });
+  }
+
+  els.calGrid.addEventListener('click', (e) => {
+    const b = e.target.closest('.pa-day');
+    if (b && b.getAttribute('aria-disabled') !== 'true') pickDate(b.dataset.date);
+  });
+  els.calGrid.addEventListener('keydown', (e) => {
+    const b = e.target.closest('.pa-day'); if (!b) return;
+    const d = b.dataset.date;
+    const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    let next = mv ? addDaysISO(d, mv) : null;
+    if (e.key === 'PageDown' || e.key === 'PageUp') {
+      const ym = addMonths(monthKey(d), e.key === 'PageDown' ? 1 : -1);
+      next = `${ym}-${String(Math.min(Number(d.slice(8)), daysInMonth(ym))).padStart(2, '0')}`;
+    }
+    if (!next) return;
+    e.preventDefault();
+    if (monthKey(next) < monthKey(todayISO())) return;
+    state.focusDate = next; state.month = monthKey(next);
+    renderCalendar();
+    els.calGrid.querySelector(`[data-date="${next}"]`)?.focus();
+  });
+  const goMonth = (n) => { const ym = addMonths(state.month, n); if (ym < monthKey(todayISO())) return; state.month = ym; renderCalendar(); };
+  els.calPrev.addEventListener('click', () => goMonth(-1));
+  els.calNext.addEventListener('click', () => goMonth(1));
+  swipe(els.calGrid, goMonth);
+
+  // ---------- Lista compacta por profissional ----------
+  function groups(list) {
+    const m = new Map();
+    for (const it of list) {
+      if (!m.has(it.professional_id)) m.set(it.professional_id, { ...it, dates: [] });
+      m.get(it.professional_id).dates.push({ d: it.attendance_date, p: it.period || 'full' });
+    }
+    return [...m.values()].sort((a, b) => a.dates[0].d.localeCompare(b.dates[0].d) || (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  }
+
+  function renderList() {
+    const all = visibleItems();
+    const list = all.filter((it) => inRange(it.attendance_date));
+    const gs = groups(list);
+    const period = state.end
+      ? (state.start === state.end ? longDateLabel(state.start) : `${dayMonthLabel(state.start)} a ${dayMonthLabel(state.end)}`)
+      : 'a partir de hoje';
+    if (!state.items.length) {
+      els.body.hidden = true; els.empty.hidden = false; els.empty.replaceChildren(EMPTY_TEXT);
+      els.summary.textContent = '';
+      return;
+    }
+    els.body.hidden = false; els.empty.hidden = true;
+    els.summary.textContent = gs.length
+      ? `${gs.length} profissiona${gs.length > 1 ? 'is' : 'l'} · ${list.length} atendimento${list.length > 1 ? 's' : ''} · ${period}`
+      : `Nenhum atendimento ${state.end ? 'em ' + period : 'encontrado'}`;
+    if (!gs.length) {
+      const nextItem = all.find((it) => it.attendance_date > (state.end || '9999'));
+      els.list.replaceChildren(h('li', { class: 'pa-none' },
+        h('p', { text: state.query ? 'Nenhum profissional encontrado com essa busca.' : 'Sem atendimentos neste período.' }),
+        nextItem ? h('button', { type: 'button', class: 'pa-link', text: 'Ver todos os próximos', onclick: () => setMode('all') }) : null));
+      return;
+    }
+    els.list.replaceChildren(...gs.map((g) => {
+      const shown = g.dates.slice(0, 4);
+      return h('li', {},
+        h('button', {
+          type: 'button', class: 'pa-row', onclick: () => openPro(g.professional_id),
+          'aria-label': `${g.name}${g.specialty ? ', ' + g.specialty : ''}. Atende ${g.dates.map((x) => longDateLabel(x.d) + periodText(x.p)).join('; ')}. Ver outras datas.`
+        },
+          avatar(g, 'ag-avatar pa-row-photo'),
+          h('span', { class: 'pa-row-text' },
+            h('span', { class: 'pa-row-name', text: g.name }),
+            g.specialty ? h('span', { class: 'pa-row-spec', text: g.specialty }) : null),
+          h('span', { class: 'pa-row-dates', 'aria-hidden': 'true' },
+            shown.map(({ d, p }) => h('span', {
+              class: `pa-date-chip${d === todayISO() ? ' is-today' : ''}${PERIOD[p] ? ` is-${p}` : ''}`,
+              text: d === todayISO() ? `Hoje${PERIOD[p] ? ' · ' + PERIOD[p] : ''}` : periodChip(d, p) })),
+            g.dates.length > 4 ? h('span', { class: 'pa-date-chip is-more', text: `+${g.dates.length - 4}` }) : null),
+          h('span', { class: 'pa-row-cta', 'aria-hidden': 'true', text: 'Ver datas' })));
+    }));
+  }
+
+  // ---------- Janela do profissional ----------
+  function proEntries(id) {
+    return state.items.filter((it) => it.professional_id === id && it.attendance_date >= todayISO());
+  }
+  function proDates(id) { return proEntries(id).map((it) => it.attendance_date); }
+  function openPro(id) {
+    const it = state.items.find((x) => x.professional_id === id);
+    if (!it) return;
+    state.dlgPro = it;
+    const dates = proDates(id);
+    state.dlgMonth = monthKey(dates[0] || todayISO());
+    renderPro();
+    dlg.showModal();
+  }
+  function renderPro() {
+    const p = state.dlgPro; if (!p) return;
+    const entries = proEntries(p.professional_id);
+    const dates = entries.map((e) => e.attendance_date);
+    if (!dates.length) { dlg.close(); return; }
+    const per = new Map(entries.map((e) => [e.attendance_date, e.period || 'full']));
+    const set = new Set(dates);
+    const ym = state.dlgMonth, t = todayISO();
+    const cells = [];
+    for (let i = 0; i < weekdayOf(`${ym}-01`); i++) cells.push(h('span', { class: 'pa-cal-cell' }));
+    for (let n = 1; n <= daysInMonth(ym); n++) {
+      const d = `${ym}-${String(n).padStart(2, '0')}`;
+      const on = set.has(d);
+      const half = on && PERIOD[per.get(d)];
+      cells.push(h('span', { class: 'pa-cal-cell' },
+        h('span', { class: `pa-pday${on ? ' is-on' : ''}${half ? ' is-half' : ''}${d < t ? ' is-past' : ''}${d === t ? ' is-today' : ''}`,
+          role: 'img', 'aria-label': `${longDateLabel(d)}${on ? `: atende${periodText(per.get(d))}` : ''}` },
+          on ? avatar(p, 'ag-avatar pa-pday-photo') : null,
+          half ? h('span', { class: 'pa-pday-period', text: half }) : null,
+          h('span', { class: 'pa-day-num', text: n }))));
+    }
+    const msg = `Olá! Gostaria de agendar com ${p.name} no Centro Clínico Conrado Almeida. Datas disponíveis: ${entries.slice(0, 6).map((e) => dayMonthLabel(e.attendance_date) + periodText(e.period)).join(', ')}.`;
+    const monthHas = (m) => dates.some((d) => monthKey(d) === m);
+    const body = dlg.querySelector('.pa-dlg-body');
+    body.replaceChildren(...[
+      h('div', { class: 'pa-dlg-head' },
+        avatar(p, 'ag-avatar pa-dlg-photo'),
+        h('div', {},
+          h('h3', { id: 'paProDialogTitle', class: 'pa-dlg-name', text: p.name }),
+          p.specialty ? h('p', { class: 'pa-row-spec', text: p.specialty }) : null,
+          h('p', { class: 'pa-dlg-count', text: `${dates.length} data${dates.length > 1 ? 's' : ''} de atendimento` })),
+        h('button', { type: 'button', class: 'ag-close', 'aria-label': 'Fechar', text: '×', onclick: () => dlg.close() })),
+      h('div', { class: 'pa-cal-head' },
+        h('button', { type: 'button', class: 'carousel-btn', 'aria-label': 'Mês anterior', disabled: ym <= monthKey(t),
+          onclick: () => { state.dlgMonth = addMonths(ym, -1); renderPro(); } }, arrow('M15 19l-7-7 7-7')),
+        h('p', { class: 'pa-cal-month', 'aria-live': 'polite', text: monthLabel(ym) }),
+        h('button', { type: 'button', class: 'carousel-btn', 'aria-label': 'Próximo mês',
+          disabled: !dates.some((d) => monthKey(d) > ym),
+          onclick: () => { state.dlgMonth = addMonths(ym, 1); renderPro(); } }, arrow('M9 5l7 7-7 7'))),
+      h('div', { class: 'pa-pcal' },
+        h('div', { class: 'pa-cal-row', 'aria-hidden': 'true' }, WD.map((w) => h('span', { class: 'pa-cal-wd', text: w }))),
+        h('div', { class: 'pa-pcal-grid' }, cells)),
+      monthHas(ym) ? null : h('p', { class: 'pa-cal-hint', text: 'Sem atendimentos neste mês.' }),
+      h('h4', { class: 'pa-dlg-sub', text: 'Próximas datas' }),
+      h('ul', { class: 'pa-dlg-dates' }, entries.slice(0, 12).map(({ attendance_date: d, period: pp }) => h('li', {},
+        h('button', { type: 'button', class: `pa-date-chip is-btn${monthKey(d) === ym ? ' is-month' : ''}${PERIOD[pp] ? ` is-${pp}` : ''}`, text: periodChip(d, pp),
+          'aria-label': `${longDateLabel(d)}${periodText(pp)} — mostrar no calendário`,
+          onclick: () => { state.dlgMonth = monthKey(d); renderPro(); } })))),
+      h('a', { class: 'button primary pa-dlg-cta', href: `https://wa.me/${CLINIC_WHATSAPP}?text=${encodeURIComponent(msg)}`,
+        target: '_blank', rel: 'noreferrer', text: 'Agendar pelo WhatsApp' })].filter(Boolean));
+    swipe(body.querySelector('.pa-pcal'), (n) => {
+      const nm = addMonths(state.dlgMonth, n);
+      if (nm < monthKey(t) || (n > 0 && !dates.some((d) => monthKey(d) > state.dlgMonth))) return;
+      state.dlgMonth = nm; renderPro();
+    });
+  }
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { state.dlgPro = null; });
+
+  // ---------- Render geral ----------
+  function renderAll() {
+    if (state.mode !== 'custom') [state.start, state.end] = rangeFor(state.mode);
+    renderChips(); renderCalendar(); renderList();
+    if (dlg.open) renderPro();
+  }
+
+  // Remoção recebida pelo Realtime: some na hora
+  function removeKey(key) {
+    const before = state.items.length;
+    state.items = state.items.filter((it) => `${it.professional_id}|${it.attendance_date}` !== key);
+    if (state.items.length !== before) renderAll();
+  }
+
+  async function load() {
+    if (!api) return;
+    if (loading) { again = true; return; }
+    loading = true;
+    try {
+      const data = await api.listUpcoming();
+      state.items = data.sort((a, b) => a.attendance_date.localeCompare(b.attendance_date)
+        || (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name));
+      // Se a semana estiver vazia e a pessoa ainda não escolheu nada, mostra todos os próximos
+      if (!state.userPicked) {
+        const [s, e] = rangeFor('week');
+        const weekHas = state.items.some((it) => it.attendance_date >= s && it.attendance_date <= e);
+        state.mode = weekHas ? 'week' : 'all';
+      }
+      els.status.textContent = '';
+      renderAll();
+    } catch (err) {
+      console.warn(err);
+      if (!state.items.length) renderAll();
+      els.status.textContent = 'Não foi possível atualizar agora. Tentaremos de novo em instantes.';
+    } finally {
+      loading = false;
+      if (again) { again = false; load(); }
+    }
+  }
+  const loadSoon = debounce(load, 200);
+
+  (async () => {
+    try { api = await getBackend(); } catch (err) { console.warn(err); renderAll(); return; }
+    await load();
+    root.classList.remove('is-loading');
+    api.subscribe(api.PUBLIC_CHANNEL, { onChange: loadSoon, onDelete: removeKey, onReconnect: load });
+  })();
+
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadSoon(); });
+  window.addEventListener('online', load);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) load(); });
+  setInterval(() => { const t = todayISO(); if (t !== lastToday) { lastToday = t; renderAll(); load(); } }, 60_000);
+  setInterval(() => { if (document.visibilityState === 'visible') load(); }, 5 * 60_000);
+}
+
+function arrow(d) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d); path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '2');
+  path.setAttribute('fill', 'none'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+  svg.append(path);
+  return svg;
+}
+
+function swipe(el, cb) {
+  if (!el) return;
+  let x0 = null, y0 = null;
+  el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx < 0 ? 1 : -1);
+    x0 = null;
+  }, { passive: true });
+}
