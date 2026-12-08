@@ -1,7 +1,9 @@
-PARTE 2 de 3 - logo usado nas artes (1 arquivo)
+PARTE 3 de 3 - paginas do site (4 arquivos) - FACA POR ULTIMO
 
-1. No GitHub, volte para a pagina inicial do repositorio "conrado".
-2. Clique na pasta "assets" para entrar nela.
-3. Clique em "Add file" > "Upload files".
-4. Arraste o arquivo logo-ca-arte.png.
-5. Clique em "Commit changes".
+1. No GitHub, volte para a pagina inicial do repositorio "conrado"
+   (fora de qualquer pasta).
+2. Clique em "Add file" > "Upload files".
+3. Arraste os 4 arquivos desta pasta: index.html, agendamento.html,
+   AGENDA.md e README.md.
+4. Clique em "Commit changes".
+5. Espere 1 a 2 minutos (Deployments verde) e recarregue o site.

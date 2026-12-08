@@ -13,7 +13,7 @@
     />
     <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="agenda/agenda.css" />
+    <link rel="stylesheet" href="agenda/agenda.css?v=20261208" />
   </head>
   <body class="ag-body">
     <a class="ag-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -108,7 +108,9 @@
           </div>
           <div class="ag-tabs" role="tablist" aria-label="Seções">
             <button type="button" role="tab" id="tabBtnAgenda" aria-controls="tabAgenda" aria-selected="true">Agenda</button>
+            <button type="button" role="tab" id="tabBtnFull" aria-controls="tabFull" aria-selected="false" tabindex="-1">Agenda completa</button>
             <button type="button" role="tab" id="tabBtnPros" aria-controls="tabPros" aria-selected="false" tabindex="-1">Profissionais</button>
+            <button type="button" role="tab" id="tabBtnArt" aria-controls="tabArt" aria-selected="false" tabindex="-1">Artes</button>
           </div>
           <button type="button" class="button secondary ag-logout" data-action="logout">Sair</button>
         </div>
@@ -207,8 +209,110 @@
             <ul id="manageList" class="ag-manage-list" aria-label="Profissionais cadastrados"></ul>
           </div>
         </div>
+
+        <!-- Aba Agenda completa (mesma visão do site) -->
+        <div id="tabFull" role="tabpanel" aria-labelledby="tabBtnFull" class="ag-card" hidden>
+          <div id="agendaCompleta" class="pa-section ag-full is-loading" data-manual="1" role="region" aria-labelledby="paTitle">
+          <div class="section-heading pa-heading">
+            <p class="eyebrow">Como os pacientes veem no site</p>
+            <h2 id="paTitle">Agenda completa</h2>
+          </div>
+
+          <div class="pa-body">
+            <div class="pa-toolbar">
+              <div class="pa-chips" role="group" aria-label="Filtrar por período">
+                <button type="button" class="pa-chip" data-mode="week" aria-pressed="true">Esta semana</button>
+                <button type="button" class="pa-chip" data-mode="next" aria-pressed="false">Próxima semana</button>
+                <button type="button" class="pa-chip" data-mode="month" aria-pressed="false">Este mês</button>
+                <button type="button" class="pa-chip" data-mode="all" aria-pressed="false">Todas</button>
+                <span class="pa-chip pa-chip-custom" hidden>
+                  <span></span>
+                  <button type="button" class="pa-chip-clear" aria-label="Limpar período escolhido">&times;</button>
+                </span>
+              </div>
+              <div class="pa-search">
+                <label for="paSearch" class="pa-sr">Buscar profissional ou especialidade</label>
+                <input id="paSearch" type="search" placeholder="Buscar médico ou especialidade" autocomplete="off" enterkeyhint="search" />
+              </div>
+            </div>
+
+            <div class="pa-layout">
+              <div class="pa-calendar" aria-labelledby="paCalMonth">
+                <div class="pa-cal-head">
+                  <button type="button" class="carousel-btn pa-cal-prev" aria-label="Mês anterior">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <p id="paCalMonth" class="pa-cal-month" aria-live="polite"></p>
+                  <button type="button" class="carousel-btn pa-cal-next" aria-label="Próximo mês">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="pa-cal-grid" role="grid" aria-labelledby="paCalMonth"></div>
+                <p class="pa-cal-hint"></p>
+                <ul class="pa-legend" aria-label="Legenda">
+                  <li><i aria-hidden="true"></i>Dia todo</li>
+                  <li><i class="is-morning" aria-hidden="true"></i>Só manhã</li>
+                  <li><i class="is-afternoon" aria-hidden="true"></i>Só tarde</li>
+                </ul>
+              </div>
+
+              <div class="pa-results">
+                <p class="pa-summary" aria-live="polite"></p>
+                <ul class="pa-list" aria-label="Profissionais com atendimento no período"></ul>
+              </div>
+            </div>
+          </div>
+
+          <p class="pa-empty" hidden>Novos dias de atendimento serão divulgados em breve</p>
+          <p class="pa-status" aria-live="polite"></p>
+        </div>
+          <p class="ag-small ag-muted ag-full-link"><a href="index.html#proximos-atendimentos" target="_blank" rel="noopener">Abrir a página do site em outra aba ↗</a></p>
+        </div>
+
+        <!-- Aba Artes -->
+        <div id="tabArt" role="tabpanel" aria-labelledby="tabBtnArt" class="ag-card ar-panel" hidden>
+          <div class="ar-head">
+            <div>
+              <h2 class="ag-panel-title">Arte de divulgação</h2>
+              <p class="ag-muted ag-small">Stories 1080×1920 no padrão da clínica, até 6 profissionais por arte, gerados com a agenda da semana.</p>
+            </div>
+          </div>
+          <div class="ar-controls">
+            <div class="ar-weeknav">
+              <button type="button" class="carousel-btn ar-prev" aria-label="Semana anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p class="ar-week" aria-live="polite"></p>
+              <button type="button" class="carousel-btn ar-next" aria-label="Próxima semana">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="ag-chip-btn ar-this">Esta semana</button>
+            </div>
+            <div class="ag-field ar-title-field">
+              <label for="arTitle">Título da arte</label>
+              <input id="arTitle" class="ar-title" type="text" maxlength="40" value="ATENDIMENTOS DA SEMANA" autocomplete="off" />
+            </div>
+          </div>
+          <p class="ar-status ag-muted ag-small" aria-live="polite"></p>
+          <div class="ar-layout">
+            <div class="ar-side">
+              <h3 class="ar-sub">Ordem na arte</h3>
+              <p class="ag-muted ag-small">Primeiro quem atende todos os dias (segunda a sexta), em ordem alfabética; depois pela primeira data da semana. Troque o ícone se quiser.</p>
+              <ol class="ar-rows"></ol>
+            </div>
+            <div class="ar-main">
+              <h3 class="ar-sub">Prévia</h3>
+              <div class="ar-previews"></div>
+              <button type="button" class="button secondary ar-all" hidden>Baixar todas</button>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
+
+    <dialog id="paProDialog" class="ag-dialog pa-dialog" aria-labelledby="paProDialogTitle">
+        <div class="pa-dlg-body"></div>
+      </dialog>
 
     <!-- Alterações pendentes ao trocar de profissional -->
     <dialog id="dlgPending" class="ag-dialog" aria-labelledby="dlgPendingTitle">
@@ -316,6 +420,6 @@
     </dialog>
 
     <script src="script.js"></script>
-    <script type="module" src="agenda/admin.js"></script>
+    <script type="module" src="agenda/admin.js?v=20261208"></script>
   </body>
 </html>

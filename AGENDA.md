@@ -76,6 +76,20 @@ Detalhes:
 - Duas recepcionistas podem editar ao mesmo tempo: cada uma grava só o que mudou.
 - No computador: setas do teclado andam pelos dias, Espaço/Enter marca, Page Up/Down troca o mês, Ctrl+S salva.
 
+### Agenda completa (aba "Agenda completa")
+Mostra a agenda de todos os profissionais exatamente como os pacientes veem no site: filtros (esta semana, próxima, mês, todas), busca, calendário com as fotinhas e a lista. Serve como prévia antes de divulgar.
+
+### Artes de divulgação (aba "Artes")
+- Gera stories **1080×1920** no padrão da clínica (fundo claro, logo, "ATENDIMENTOS DA SEMANA", foto, nome, especialidade, ícone e datas).
+- Escolha a semana com as setas. Até 6 profissionais por arte; se houver mais, o site divide em várias artes equilibradas (ex.: 13 → 5, 5 e 3).
+- **Ordem:** primeiro quem atende todos os dias (segunda a sexta), em ordem alfabética; depois pela primeira data da semana e, no empate, ordem alfabética.
+- Datas no formato das artes: "02/12", "02/12 e 04/12", "30/11 a 02/12", "TODOS OS DIAS", com "À TARDE"/"PELA MANHÃ" quando for meio período.
+- O ícone é escolhido pela especialidade; dá para trocar na lista "Ordem na arte" (fica lembrado neste navegador).
+- O título pode ser editado. Botões **Baixar** (PNG) e, no celular, **Compartilhar** (manda direto para Instagram/WhatsApp).
+
+### No site: escolher a data
+Na janela do profissional, o paciente toca numa data: ela fica marcada, as outras ficam apagadas e o botão vira "Agendar 09/12 pelo WhatsApp", já com a mensagem pronta com essa data. Tocar de novo desmarca.
+
 ### Gestão de profissionais (aba "Profissionais")
 - **+ Adicionar profissional**, **Editar** e **Apagar profissional**.
 - **Foto**: em Editar → *Escolher foto* (JPG, PNG ou WebP). O site recorta em quadrado e envia para o Supabase Storage. *Remover foto* volta para as iniciais.
@@ -89,7 +103,7 @@ Também é possível editar pelo Supabase em **Table Editor → professionals** 
 
 ## 5. Segurança (o que o banco garante)
 
-- Só logins cadastrados em `staff_accounts` e ativos conseguem gravar.
+- Só contas cadastradas em `staff_accounts`, ativas e com a senha já trocada, conseguem gravar.
 - Gravações só acontecem pela função `save_attendance_changes`, que confere a permissão por dentro. A tabela não aceita gravação direta.
 - O público lê apenas o necessário para o carrossel: nome, especialidade, foto e datas de hoje em diante. Dados internos e clínicas de exames não são públicos.
 - Cada profissional tem no máximo um registro por data (chave única). Repetir o salvamento não duplica.

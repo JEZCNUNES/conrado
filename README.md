@@ -20,7 +20,7 @@ Website institucional e plataforma de blog do **Centro Clínico Conrado Almeida*
 | `script.js` | Scripts de navegação, carrossel de fotos, menu mobile e modais da página inicial. |
 | `blog-data.js` | Gerenciador de artigos do blog com integração ao banco de dados Supabase e fallback local. |
 | `agendamento.html` | Área da recepção: login, agenda de dias de atendimento por profissional e gestão de profissionais (Supabase). |
-| `agenda/` | Código da agenda e do carrossel público "Próximos atendimentos" (Supabase Auth, RLS e Realtime). |
+| `agenda/` | Código da agenda: recepção, "Próximos atendimentos" no site e gerador de artes (Supabase Auth, RLS e Realtime). |
 | `supabase/migrations/` | Migrações SQL versionadas da agenda. Guia completo em **[AGENDA.md](AGENDA.md)**. |
 | `CNAME` | Apontamento de domínio personalizado para o GitHub Pages (`clinicaconradoalmeida.com.br`). |
 | `assets/` | Diretório de imagens otimizadas (fotos da clínica, fotos dos especialistas, capas do blog em WebP e logos). |
