@@ -9,7 +9,7 @@ O que mudou:
 - Todos os botões de WhatsApp do site (início, agenda, especialistas, blog e artigos) vão para (62) 99909-8070.
 
 - Seção "Serviços" refeita: todas as especialidades dos profissionais em 4 grupos (Medicina, Odontologia,
-  Saúde mental, Estética) e cartão "Exames na clínica" (MAPA, Holter, tomografia, radiografias, scanner),
+  Saúde mental, Estética) e cartão "Exames na clínica" (eletrocardiograma, MAPA, Holter, espirometria, tomografia, radiografias, scanner),
   cada exame com botão "Agendar" pelo WhatsApp. Tocar numa especialidade filtra a agenda.
 
 Como subir (pelo site do GitHub):

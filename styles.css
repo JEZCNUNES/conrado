@@ -1188,7 +1188,8 @@ h3 {
 .sv-exam-groups { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.4rem; }
 .sv-sub { margin: 0 0 0.55rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
 .sv-exam-group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
-.sv-exam-group:last-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sv-exam-col { display: grid; gap: 1.1rem; align-content: start; min-width: 0; }
+.sv-exam-img ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sv-exam {
   display: flex; align-items: center; gap: 0.75rem; justify-content: space-between;
   padding: 0.7rem 0.75rem 0.7rem 0.95rem; border-radius: 0.95rem;
@@ -1212,5 +1213,5 @@ h3 {
   .sv-card { padding: 1.1rem 1rem 1.2rem; border-radius: 1.2rem; }
   .sv-head { margin-bottom: 0.85rem; }
   .sv-chip { font-size: 0.86rem; padding: 0.45rem 0.75rem; }
-  .sv-exam-group:last-child ul { grid-template-columns: 1fr; }
+  .sv-exam-img ul { grid-template-columns: 1fr; }
 }
