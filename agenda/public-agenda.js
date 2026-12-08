@@ -2,12 +2,12 @@
 // filtros por período, calendário com as fotos dos profissionais nos dias,
 // lista compacta por profissional e janela com as datas de cada profissional.
 // Carrega ao abrir, atualiza sozinha pelo Supabase Realtime e reconsulta ao reconectar.
-import { getBackend } from './backend.js?v=20261208c';
-import { CLINIC_WHATSAPP } from './config.js?v=20261208c';
+import { getBackend } from './backend.js?v=20261208d';
+import { CLINIC_WHATSAPP } from './config.js?v=20261208d';
 import {
   todayISO, addDaysISO, weekdayOf, monthKey, addMonths, daysInMonth, monthLabel, longDateLabel,
   dayMonthLabel, matchesSearch, h, avatar, debounce, isoToUTC
-} from './utils.js?v=20261208c';
+} from './utils.js?v=20261208d';
 
 const EMPTY_TEXT = 'Novos dias de atendimento serão divulgados em breve';
 const WD = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
