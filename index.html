@@ -15,9 +15,9 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261208k" />
     <link rel="stylesheet" href="blog.css" />
-    <link rel="stylesheet" href="agenda/agenda.css?v=20261208j" />
+    <link rel="stylesheet" href="agenda/agenda.css?v=20261208k" />
   </head>
   <body>
     <header class="site-header" aria-label="Cabeçalho">
@@ -319,45 +319,120 @@
 
       <section id="servicos" class="section services-section">
         <div class="section-heading wide-heading">
-          <p class="eyebrow">Nossos serviços</p>
-          <h2>Mais cuidado, mais saúde para você.</h2>
+          <p class="eyebrow">Especialidades e exames</p>
+          <h2>Tudo o que você encontra na clínica.</h2>
+          <p class="sv-lead">Toque numa especialidade para ver quem atende e as próximas datas na agenda.</p>
         </div>
 
-        <div class="services-grid">
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M20 9.5c0 5.1-8 10-8 10s-8-4.9-8-10a4.7 4.7 0 0 1 8-3.3 4.7 4.7 0 0 1 8 3.3Z"/><path d="M7 13h3l1.3-3 1.7 5 1.2-2H17"/></svg>
-            </div>
-            <h3>Atendimentos médicos</h3>
-            <ul>
-              <li>Pneumologia</li>
-              <li>Acompanhamento clínico</li>
-              <li>Prevenção e orientação</li>
+        <div class="sv-grid">
+          <article class="sv-card sv-med">
+            <header class="sv-head">
+              <span class="sv-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 9.5c0 5.1-8 10-8 10s-8-4.9-8-10a4.7 4.7 0 0 1 8-3.3 4.7 4.7 0 0 1 8 3.3Z"/><path d="M7 13h3l1.3-3 1.7 5 1.2-2H17"/></svg></span>
+              <h3>Medicina</h3>
+              <span class="sv-count">12</span>
+            </header>
+            <ul class="sv-chips">
+              <li><button type="button" class="sv-chip" data-q="cardiolog">Cardiologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="esporte">Cardiologia do esporte</button></li>
+              <li><button type="button" class="sv-chip" data-q="obesidade">Tratamento de obesidade</button></li>
+              <li><button type="button" class="sv-chip" data-q="pneumolog">Pneumologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="endocrin">Endocrinologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="geriatr">Geriatria</button></li>
+              <li><button type="button" class="sv-chip" data-q="ginecolog">Ginecologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="(?<!odonto)pediatr">Pediatria</button></li>
+              <li><button type="button" class="sv-chip" data-q="ortoped">Ortopedia</button></li>
+              <li><button type="button" class="sv-chip" data-q="dermatolog">Dermatologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="oftalmolog">Oftalmologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="psiquiatr">Psiquiatria</button></li>
             </ul>
           </article>
-
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M7.2 3.6c1.5-.7 3 .2 4.8.2s3.3-.9 4.8-.2c2.9 1.3 2.4 5.8 1.2 9.5-1 3.2-2.2 6.9-4.2 6.9-1.5 0-1.1-3.6-1.8-3.6s-.3 3.6-1.8 3.6c-2 0-3.2-3.7-4.2-6.9-1.2-3.7-1.7-8.2 1.2-9.5Z"/></svg>
-            </div>
-            <h3>Atendimentos odontológicos</h3>
-            <ul>
-              <li>Odontopediatria</li>
-              <li>Dentística restauradora</li>
-              <li>Avaliações completas</li>
+          <article class="sv-card sv-odo">
+            <header class="sv-head">
+              <span class="sv-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.2 3.6c1.5-.7 3 .2 4.8.2s3.3-.9 4.8-.2c2.9 1.3 2.4 5.8 1.2 9.5-1 3.2-2.2 6.9-4.2 6.9-1.5 0-1.1-3.6-1.8-3.6s-.3 3.6-1.8 3.6c-2 0-3.2-3.7-4.2-6.9-1.2-3.7-1.7-8.2 1.2-9.5Z"/></svg></span>
+              <h3>Odontologia</h3>
+              <span class="sv-count">6</span>
+            </header>
+            <ul class="sv-chips">
+              <li><button type="button" class="sv-chip" data-q="odontopediat">Odontopediatria</button></li>
+              <li><button type="button" class="sv-chip" data-q="clinica geral|odontologia geral">Clínica geral</button></li>
+              <li><button type="button" class="sv-chip" data-q="dentistica">Dentística restauradora</button></li>
+              <li><button type="button" class="sv-chip" data-q="ortodont">Ortodontia</button></li>
+              <li><button type="button" class="sv-chip" data-q="protese">Prótese dentária</button></li>
+              <li><button type="button" class="sv-chip" data-q="radiologia|imaginologia">Radiologia e imaginologia</button></li>
             </ul>
           </article>
-
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 7h16v11H4z"/><path d="M8 7V5h8v2"/><path d="M9 11h6M9 15h3"/></svg>
-            </div>
-            <h3>Exames odontológicos</h3>
-            <ul>
-              <li>Tomografia de face</li>
-              <li>Cefalométrica e periapical</li>
-              <li>Panorâmica e scanner intraoral</li>
+          <article class="sv-card sv-men">
+            <header class="sv-head">
+              <span class="sv-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-1.5 5.6A3 3 0 0 0 8 18.5a2.5 2.5 0 0 0 4 .5V5.5a2.5 2.5 0 0 0-3-1Z"/><path d="M15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 1.5 5.6 3 3 0 0 1-3.5 5.4 2.5 2.5 0 0 1-4 .5"/><path d="M12 9h1.5M12 13.5h2"/></svg></span>
+              <h3>Saúde mental e desenvolvimento</h3>
+              <span class="sv-count">4</span>
+            </header>
+            <ul class="sv-chips">
+              <li><button type="button" class="sv-chip" data-q="psicolog|piscicolog">Psicologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="neuropsicolog">Neuropsicologia</button></li>
+              <li><button type="button" class="sv-chip" data-q="\baba\b">Terapia ABA</button></li>
+              <li><button type="button" class="sv-chip" data-q="neuropsicoped">Neuropsicopedagogia</button></li>
             </ul>
+          </article>
+          <article class="sv-card sv-est">
+            <header class="sv-head">
+              <span class="sv-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
+              <h3>Estética e bem-estar</h3>
+              <span class="sv-count">4</span>
+            </header>
+            <ul class="sv-chips">
+              <li><button type="button" class="sv-chip" data-q="pele">Estética e cuidado da pele</button></li>
+              <li><button type="button" class="sv-chip" data-q="biomedic">Biomedicina estética</button></li>
+              <li><button type="button" class="sv-chip" data-q="nutri">Nutrição</button></li>
+              <li><button type="button" class="sv-chip" data-q="integrativa">Saúde integrativa</button></li>
+            </ul>
+          </article>
+          <article class="sv-card sv-exams">
+            <header class="sv-head">
+              <span class="sv-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5.5L5.5 17a2.5 2.5 0 0 0 2.2 3.7h8.6a2.5 2.5 0 0 0 2.2-3.7L14 8.5V3"/><path d="M7.5 14h9"/></svg></span>
+              <h3>Exames na clínica</h3>
+              <span class="sv-count">7</span>
+            </header>
+            <div class="sv-exam-groups">
+              <div class="sv-exam-group">
+                <p class="sv-sub">Cardiológicos</p>
+                <ul>
+                <li class="sv-exam">
+                  <div><strong>MAPA</strong><span>Pressão arterial monitorada ao longo do dia</span></div>
+                  <a href="https://wa.me/5562999098070?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20exame%20MAPA%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida." target="_blank" rel="noreferrer" aria-label="Agendar MAPA pelo WhatsApp">Agendar</a>
+                </li>
+                <li class="sv-exam">
+                  <div><strong>Holter</strong><span>Registro contínuo do ritmo do coração</span></div>
+                  <a href="https://wa.me/5562999098070?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20exame%20Holter%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida." target="_blank" rel="noreferrer" aria-label="Agendar Holter pelo WhatsApp">Agendar</a>
+                </li>
+                </ul>
+              </div>
+              <div class="sv-exam-group">
+                <p class="sv-sub">Imagem e radiologia odontológica</p>
+                <ul>
+                <li class="sv-exam">
+                  <div><strong>Tomografia de face</strong><span>Cone Beam 3D, em alta definição</span></div>
+                  <a href="https://wa.me/5562999098070?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20exame%20Tomografia%20de%20face%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida." target="_blank" rel="noreferrer" aria-label="Agendar Tomografia de face pelo WhatsApp">Agendar</a>
+                </li>
+                <li class="sv-exam">
+                  <div><strong>Radiografia panorâmica</strong><span>Visão completa dos dentes e maxilares</span></div>
+                  <a href="https://wa.me/5562999098070?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20exame%20Radiografia%20panor%C3%A2mica%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida." target="_blank" rel="noreferrer" aria-label="Agendar Radiografia panorâmica pelo WhatsApp">Agendar</a>
+                </li>
+                <li class="sv-exam">
+                  <div><strong>Radiografia cefalométrica</strong><span>Planejamento ortodôntico</span></div>
+                  <a href="https://wa.me/5562999098070?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20exame%20Radiografia%20cefalom%C3%A9trica%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida." target="_blank" rel="noreferrer" aria-label="Agendar Radiografia cefalométrica pelo WhatsApp">Agendar</a>
+                </li>
+                <li class="sv-exam">
+                  <div><strong>Radiografia periapical</strong><span>Detalhe de dentes e raízes</span></div>
+                  <a href="https://wa.me/5562999098070?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20exame%20Radiografia%20periapical%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida." target="_blank" rel="noreferrer" aria-label="Agendar Radiografia periapical pelo WhatsApp">Agendar</a>
+                </li>
+                <li class="sv-exam">
+                  <div><strong>Scanner intraoral</strong><span>Moldagem digital, sem massa</span></div>
+                  <a href="https://wa.me/5562999098070?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20o%20exame%20Scanner%20intraoral%20no%20Centro%20Cl%C3%ADnico%20Conrado%20Almeida." target="_blank" rel="noreferrer" aria-label="Agendar Scanner intraoral pelo WhatsApp">Agendar</a>
+                </li>
+                </ul>
+              </div>
+            </div>
           </article>
         </div>
       </section>
@@ -428,8 +503,9 @@
     </footer>
 
     <script src="script.js"></script>
-    <script src="galeria.js?v=20261208j"></script>
-    <script type="module" src="agenda/public-agenda.js?v=20261208j"></script>
+    <script src="galeria.js?v=20261208k"></script>
+    <script src="servicos.js?v=20261208k" defer></script>
+    <script type="module" src="agenda/public-agenda.js?v=20261208k"></script>
     <script type="module">
       import { getBlogPosts } from "./blog-data.js";
       const homeGrid = document.getElementById("homeBlogGrid");

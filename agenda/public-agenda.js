@@ -2,12 +2,12 @@
 // filtros por período, calendário com as fotos dos profissionais nos dias,
 // lista compacta por profissional e janela com as datas de cada profissional.
 // Carrega ao abrir, atualiza sozinha pelo Supabase Realtime e reconsulta ao reconectar.
-import { getBackend } from './backend.js?v=20261208j';
-import { CLINIC_WHATSAPP } from './config.js?v=20261208j';
+import { getBackend } from './backend.js?v=20261208k';
+import { CLINIC_WHATSAPP } from './config.js?v=20261208k';
 import {
   todayISO, addDaysISO, weekdayOf, monthKey, addMonths, daysInMonth, monthLabel, longDateLabel,
-  dayMonthLabel, matchesSearch, h, avatar, debounce, isoToUTC
-} from './utils.js?v=20261208j';
+  dayMonthLabel, matchesSearch, normalize as normalizeTxt, h, avatar, debounce, isoToUTC
+} from './utils.js?v=20261208k';
 
 const EMPTY_TEXT = 'Novos dias de atendimento serão divulgados em breve';
 const WD = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -71,7 +71,9 @@ export function initPublicAgenda(root, dlg) {
     renderAll();
   }
 
-  const visibleItems = () => state.items.filter((it) => it.attendance_date >= todayISO() && matchesSearch(it, state.query));
+  // specRe: filtro exato vindo de um botão de especialidade (ex.: "Pediatria" sem trazer odontopediatras)
+  const matchPro = (it) => (state.specRe ? state.specRe.test(normalizeTxt(it.specialty)) : matchesSearch(it, state.query));
+  const visibleItems = () => state.items.filter((it) => it.attendance_date >= todayISO() && matchPro(it));
   const inRange = (d) => d >= state.start && (!state.end || d <= state.end);
 
   // ---------- Filtros ----------
@@ -79,7 +81,15 @@ export function initPublicAgenda(root, dlg) {
     const b = e.target.closest('[data-mode]');
     if (b) setMode(b.dataset.mode);
   });
-  els.search.addEventListener('input', debounce(() => { state.query = els.search.value; renderAll(); }, 120));
+  els.search.addEventListener('input', debounce(() => { state.query = els.search.value; state.specRe = null; renderAll(); }, 120));
+  // Botões de especialidade da seção "Serviços": mostram todas as datas dessa especialidade
+  document.addEventListener('pa:specialty', (e) => {
+    const { label, pattern } = e.detail || {};
+    els.search.value = label || '';
+    state.query = label || '';
+    try { state.specRe = pattern ? new RegExp(pattern) : null; } catch { state.specRe = null; }
+    setMode('all');
+  });
 
   function renderChips() {
     els.chips.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
@@ -252,7 +262,9 @@ export function initPublicAgenda(root, dlg) {
     if (!gs.length) {
       const nextItem = all.find((it) => it.attendance_date > (state.end || '9999'));
       els.list.replaceChildren(h('li', { class: 'pa-none' },
-        h('p', { text: state.query ? 'Nenhum profissional encontrado com essa busca.' : 'Sem atendimentos neste período.' }),
+        h('p', { text: state.specRe
+          ? `Ainda não há datas de ${state.query} divulgadas. Fale com a recepção pelo WhatsApp para agendar.`
+          : state.query ? 'Nenhum profissional encontrado com essa busca.' : 'Sem atendimentos neste período.' }),
         nextItem ? h('button', { type: 'button', class: 'pa-link', text: 'Ver todos os próximos', onclick: () => setMode('all') }) : null));
       return;
     }

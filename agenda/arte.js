@@ -1,7 +1,7 @@
 // Gerador de artes de divulgação "Atendimentos da semana" (stories 1080×1920).
 // Segue o padrão das artes da clínica: fundo claro, logo, título, até 6
 // profissionais por arte com foto, nome, especialidade, ícone e datas.
-import { todayISO, addDaysISO, weekdayOf, dayMonthLabel, normalize, initials, safePhotoUrl, h, avatar, debounce } from './utils.js?v=20261208j';
+import { todayISO, addDaysISO, weekdayOf, dayMonthLabel, normalize, initials, safePhotoUrl, h, avatar, debounce } from './utils.js?v=20261208k';
 
 const W = 1080, H = 1920;
 const TEAL = '#1fa4a9', TEAL_DARK = '#17827e', INK = '#2f3436';
