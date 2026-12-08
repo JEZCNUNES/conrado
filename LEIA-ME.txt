@@ -1,7 +1,7 @@
-PARTE 1 de 3 - arquivos da pasta "agenda" (8 arquivos)
+PARTE 2 de 3 - logo usado nas artes (1 arquivo)
 
-1. No GitHub, abra o repositorio "conrado".
-2. Clique na pasta "agenda" para entrar nela.
+1. No GitHub, volte para a pagina inicial do repositorio "conrado".
+2. Clique na pasta "assets" para entrar nela.
 3. Clique em "Add file" > "Upload files".
-4. Arraste os 8 arquivos desta pasta (nao precisa do LEIA-ME).
+4. Arraste o arquivo logo-ca-arte.png.
 5. Clique em "Commit changes".
