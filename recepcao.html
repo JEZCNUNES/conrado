@@ -14,7 +14,7 @@
     />
     <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="agenda/agenda.css?v=20261208l" />
+    <link rel="stylesheet" href="agenda/agenda.css?v=20261208m" />
   </head>
   <body class="ag-body">
     <a class="ag-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -352,6 +352,20 @@
       </div>
     </dialog>
 
+    <!-- Clínicas indicadas: mensagem pronta para copiar e mandar ao paciente -->
+    <dialog id="dlgClinics" class="ag-dialog ag-dialog-wide" aria-labelledby="dlgClinicsTitle">
+      <div class="ag-dialog-body">
+        <div class="ag-dialog-head">
+          <h2 id="dlgClinicsTitle">Clínicas indicadas</h2>
+          <button type="button" class="ag-close" data-close aria-label="Fechar">&times;</button>
+        </div>
+        <div id="clinicsContent" aria-live="polite"></div>
+        <div class="ag-dialog-actions">
+          <button type="button" class="button secondary" data-close>Fechar</button>
+        </div>
+      </div>
+    </dialog>
+
     <!-- Cadastro / edição de profissional -->
     <dialog id="dlgEditor" class="ag-dialog ag-dialog-wide" aria-labelledby="dlgEditorTitle">
       <form id="editorForm" class="ag-dialog-body" novalidate>
@@ -430,6 +444,6 @@
     </dialog>
 
     <script src="script.js"></script>
-    <script type="module" src="agenda/admin.js?v=20261208l"></script>
+    <script type="module" src="agenda/admin.js?v=20261208m"></script>
   </body>
 </html>

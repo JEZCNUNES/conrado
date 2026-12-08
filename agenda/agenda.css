@@ -830,3 +830,15 @@ html.pv-open { overflow: hidden; }
 .pa-wa p { margin: 0; font-size: 0.86rem; color: var(--muted); }
 .pa-wa .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: min(100%, 24rem); }
 .pa-wa svg { width: 1.2rem; height: 1.2rem; flex: none; }
+
+/* Clínicas indicadas: mensagem pronta */
+.ag-msg-label { margin: 0.8rem 0 0.35rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); }
+.ag-msg-preview {
+  margin: 0; padding: 0.75rem 0.85rem; border-radius: 0.75rem;
+  background: rgba(255,255,255,0.04); border: 1px dashed rgba(85,199,191,0.3);
+  font: inherit; font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  user-select: text; -webkit-user-select: text;
+}
+.ag-copy-btn.is-done { background: #2fbf71; border-color: #2fbf71; color: #08150e; }
+.ag-copy-all { display: flex; justify-content: flex-end; margin-top: 0.9rem; }
+.ag-manage-actions { flex-wrap: wrap; }

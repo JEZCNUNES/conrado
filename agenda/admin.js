@@ -1,11 +1,11 @@
 // Página de Agendamento: login, seleção de profissional, calendário e gestão.
-import { getBackend } from './backend.js?v=20261208l';
-import { initPublicAgenda } from './public-agenda.js?v=20261208l';
-import { initArtPanel } from './arte.js?v=20261208l';
+import { getBackend } from './backend.js?v=20261208m';
+import { initPublicAgenda } from './public-agenda.js?v=20261208m';
+import { initArtPanel } from './arte.js?v=20261208m';
 import {
   todayISO, monthKey, addMonths, daysInMonth, weekdayOf, addDaysISO, monthLabel, longDateLabel,
   normalize, matchesSearch, h, avatar, telHref, whatsappHref, mapsHref, prepareSquarePhoto, debounce
-} from './utils.js?v=20261208l';
+} from './utils.js?v=20261208m';
 
 const $ = (id) => document.getElementById(id);
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -661,14 +661,97 @@ function renderDetails(det) {
           h('p', { class: 'ag-clinic-name', text: c.clinic_name }),
           c.exams ? h('p', {}, h('span', { class: 'ag-muted', text: 'Exames: ' }), c.exams) : null,
           c.phone ? h('p', {}, h('span', { class: 'ag-muted', text: 'Telefone: ' }), c.phone) : null,
-          c.address ? h('p', {}, h('span', { class: 'ag-muted', text: 'Endereço: ' }), c.address) : null,
+          splitAddress(c.address).address ? h('p', {}, h('span', { class: 'ag-muted', text: 'Endereço: ' }), splitAddress(c.address).address) : null,
           c.notes ? h('p', { class: 'ag-prewrap ag-small', text: c.notes }) : null,
           h('div', { class: 'ag-det-links' },
             linkBtn(telHref(c.phone), 'Ligar'),
             linkBtn(whatsappHref(c.phone, `Olá! Sou da recepção do Centro Clínico Conrado Almeida. Gostaria de informações sobre exames solicitados por ${det.name}.`), 'WhatsApp', 'is-wa'),
-            linkBtn(mapsHref(c.address), 'Ver no mapa')))))
+            linkBtn(splitAddress(c.address).link, 'Ver no mapa'),
+            copyButton(() => clinicMessage(det, c))))))
       : h('p', { class: 'ag-muted', text: 'Nenhuma clínica cadastrada.' })));
   box.replaceChildren(...blocks);
+}
+
+// ---------------------------------------------------------------- Clínicas indicadas (mensagem para o paciente)
+const URL_RE = /https?:\/\/\S+/i;
+// O campo "Endereço" aceita o endereço escrito, um link do Google Maps, ou os dois.
+function splitAddress(raw) {
+  const txt = String(raw || '').trim();
+  const link = (txt.match(URL_RE) || [''])[0];
+  const address = txt.replace(URL_RE, '').replace(/\s*[-–|,]\s*$/, '').replace(/^\s*[-–|,]\s*/, '').trim();
+  // link curto e legível na mensagem (espaços viram +, vírgulas ficam)
+  const short = address ? `https://www.google.com/maps?q=${encodeURIComponent(address).replace(/%20/g, '+').replace(/%2C/gi, ',')}` : '';
+  return { address, link: link || short };
+}
+function clinicMessage(det, c) {
+  const name = String(det.name || '').trim();
+  const art = /^dra\.?\s/i.test(name) ? 'A' : /^dr\.?\s/i.test(name) ? 'O' : '';
+  const who = art ? `${art} ${name}` : name;
+  const { address, link } = splitAddress(c.address);
+  const cn = String(c.clinic_name).trim();
+  const place = /^cl[ií]nica\b/i.test(cn) ? `a *${cn}*`
+    : /^(laborat[oó]rio|centro|hospital|instituto)\b/i.test(cn) ? `o *${cn}*` : `a clínica *${cn}*`;
+  const lines = [`Olá! ${who} indica ${place}${c.exams ? ` para os exames: ${c.exams}` : ''}.`];
+  if (c.phone) lines.push(`📞 Contato: ${c.phone}`);
+  if (address) lines.push(`📍 Endereço: ${address}`);
+  if (link) lines.push(`🗺️ Localização no mapa: ${link}`);
+  lines.push('', 'Qualquer dúvida, estamos à disposição. Centro Clínico Conrado Almeida');
+  return lines.join('\n');
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* usa o método antigo */ }
+  const ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;opacity:0;' });
+  ta.value = text; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove(); return ok;
+}
+function copyButton(getText, label = 'Copiar mensagem') {
+  const btn = h('button', { type: 'button', class: 'ag-chip-btn is-strong ag-copy-btn', text: label });
+  btn.addEventListener('click', async () => {
+    const ok = await copyText(getText());
+    btn.textContent = ok ? 'Copiado! ✓' : 'Não deu para copiar — selecione o texto';
+    btn.classList.toggle('is-done', ok);
+    clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = label; btn.classList.remove('is-done'); }, 2200);
+  });
+  return btn;
+}
+function renderClinics(det) {
+  const clinics = (det.exam_clinics || []).filter((c) => c.clinic_name);
+  const head = h('div', { class: 'ag-det-head' }, avatar(det, 'ag-avatar ag-avatar-lg'),
+    h('div', {}, h('h3', { class: 'ag-det-name', text: det.name }),
+      h('p', { class: 'ag-muted', text: clinics.length ? `${clinics.length} clínica${clinics.length > 1 ? 's' : ''} indicada${clinics.length > 1 ? 's' : ''}` : 'Nenhuma clínica cadastrada' })));
+  if (!clinics.length) {
+    $('clinicsContent').replaceChildren(head, h('p', { class: 'ag-muted', text: 'Cadastre as clínicas em "Editar", no campo "Clínicas onde pede exames".' }));
+    return;
+  }
+  const cards = clinics.map((c) => {
+    const msg = clinicMessage(det, c);
+    const { address, link } = splitAddress(c.address);
+    return h('li', { class: 'ag-clinic-card' },
+      h('p', { class: 'ag-clinic-name', text: c.clinic_name }),
+      c.exams ? h('p', {}, h('span', { class: 'ag-muted', text: 'Exames: ' }), c.exams) : null,
+      c.phone ? h('p', {}, h('span', { class: 'ag-muted', text: 'Contato: ' }), c.phone) : null,
+      address ? h('p', {}, h('span', { class: 'ag-muted', text: 'Endereço: ' }), address) : null,
+      h('p', { class: 'ag-msg-label', text: 'Mensagem para o paciente' }),
+      h('pre', { class: 'ag-msg-preview', text: msg }),
+      h('div', { class: 'ag-det-links' },
+        copyButton(() => msg),
+        linkBtn(link, 'Abrir mapa'),
+        linkBtn(whatsappHref(c.phone), 'WhatsApp da clínica', 'is-wa')));
+  });
+  const all = clinics.length > 1
+    ? h('div', { class: 'ag-copy-all' }, copyButton(() => clinics.map((c) => clinicMessage(det, c)).join('\n\n———\n\n'), 'Copiar todas as clínicas'))
+    : null;
+  $('clinicsContent').replaceChildren(head, h('ul', { class: 'ag-clinic-cards' }, cards), all);
+}
+async function openClinics(id) {
+  $('clinicsContent').replaceChildren(h('p', { class: 'ag-muted', text: 'Carregando…' }));
+  $('dlgClinics').showModal();
+  try {
+    renderClinics(await state.api.getProfessionalDetails(id));
+  } catch (err) {
+    $('clinicsContent').replaceChildren(h('p', { class: 'ag-error', text: err.message }));
+  }
 }
 
 let detailsId = null;
@@ -689,7 +772,7 @@ $('btnDetailsEdit').addEventListener('click', () => { $('dlgDetails').close(); o
 document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 // Clique fora do conteúdo fecha (menos no editor, para não perder o que foi digitado)
 document.querySelectorAll('dialog').forEach((dlg) => dlg.addEventListener('click', (e) => {
-  if (e.target === dlg && dlg.id === 'dlgDetails') dlg.close();
+  if (e.target === dlg && (dlg.id === 'dlgDetails' || dlg.id === 'dlgClinics')) dlg.close();
 }));
 
 // ---------------------------------------------------------------- Gestão de profissionais
@@ -704,6 +787,7 @@ function renderManageList() {
       h('span', { class: 'ag-pro-spec', text: p.specialty || 'Especialidade não informada' })),
     h('span', { class: `ag-badge ${p.is_active ? 'is-on' : 'is-off'}`, text: p.is_active ? 'Ativo' : 'Inativo' }),
     h('div', { class: 'ag-manage-actions' },
+      h('button', { type: 'button', class: 'ag-chip-btn', onclick: () => openClinics(p.id), 'aria-label': `Clínicas indicadas por ${p.name}`, text: 'Clínicas' }),
       h('button', { type: 'button', class: 'ag-chip-btn', onclick: () => openDetails(p.id), 'aria-label': `Dados de ${p.name}`, text: 'Dados' }),
       h('button', { type: 'button', class: 'ag-chip-btn is-strong', onclick: () => openEditor(p.id), 'aria-label': `Editar ${p.name}`, text: 'Editar' })))));
 }
@@ -724,7 +808,7 @@ function clinicRow(c = {}) {
       field('clinic_name', 'Nome da clínica *', 'text', { maxlength: 160 }),
       field('exams', 'Exames que pede lá', 'text', { maxlength: 1000, placeholder: 'Ex.: ultrassom, ressonância' }),
       field('phone', 'Telefone / WhatsApp', 'tel', { maxlength: 60, inputmode: 'tel' }),
-      field('address', 'Endereço', 'text', { maxlength: 300 })),
+      field('address', 'Endereço ou link do Maps', 'text', { maxlength: 300, placeholder: 'Rua, número, bairro — ou cole o link do Google Maps' })),
     field('notes', 'Observação', 'textarea'),
     h('button', { type: 'button', class: 'ag-link-btn ag-danger-text', text: 'Remover clínica', onclick: () => { row.remove(); $('edAddClinic').focus(); } }));
   return row;

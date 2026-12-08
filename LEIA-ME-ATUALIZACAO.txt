@@ -11,6 +11,9 @@ O que mudou:
 - Seção "Serviços" refeita: todas as especialidades dos profissionais em 4 grupos (Medicina, Odontologia,
   Saúde mental, Estética) e cartão "Exames na clínica" (eletrocardiograma, MAPA, Holter, espirometria, tomografia, radiografias, scanner),
   cada exame com botão "Agendar" pelo WhatsApp. Tocar numa especialidade filtra a agenda.
+- Recepção > Profissionais: novo botão "Clínicas" ao lado de "Dados" e "Editar". Abre as clínicas que o
+  profissional indica com a mensagem pronta (nome do doutor, clínica, contato, endereço e link do mapa) e o botão
+  "Copiar mensagem". Só aparece para quem entra na recepção.
 
 Como subir (pelo site do GitHub):
 1. Descompacte este zip.
