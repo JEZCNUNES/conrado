@@ -17,6 +17,7 @@
     <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="blog.css" />
+    <link rel="stylesheet" href="agenda/agenda.css" />
   </head>
   <body>
     <header class="site-header" aria-label="Cabeçalho">
@@ -28,7 +29,7 @@
         />
       </a>
 
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
         <span></span>
         <span></span>
       </button>
@@ -41,6 +42,7 @@
         <a href="#fotos">Atendimentos</a>
         <a href="blog.html">Blog</a>
         <a href="#contato">Contato</a>
+        <a href="agendamento.html" class="nav-agenda">Agendamento</a>
       </nav>
     </header>
 
@@ -87,6 +89,66 @@
           orientação clara.
         </p>
       </section>
+
+
+      <section id="proximos-atendimentos" class="section pa-section is-loading" aria-labelledby="paTitle">
+        <div class="section-heading pa-heading">
+          <p class="eyebrow">Agenda da clínica</p>
+          <h2 id="paTitle">Próximos atendimentos</h2>
+        </div>
+
+        <div class="pa-body">
+          <div class="pa-toolbar">
+            <div class="pa-chips" role="group" aria-label="Filtrar por período">
+              <button type="button" class="pa-chip" data-mode="week" aria-pressed="true">Esta semana</button>
+              <button type="button" class="pa-chip" data-mode="next" aria-pressed="false">Próxima semana</button>
+              <button type="button" class="pa-chip" data-mode="month" aria-pressed="false">Este mês</button>
+              <button type="button" class="pa-chip" data-mode="all" aria-pressed="false">Todas</button>
+              <span class="pa-chip pa-chip-custom" hidden>
+                <span></span>
+                <button type="button" class="pa-chip-clear" aria-label="Limpar período escolhido">&times;</button>
+              </span>
+            </div>
+            <div class="pa-search">
+              <label for="paSearch" class="pa-sr">Buscar profissional ou especialidade</label>
+              <input id="paSearch" type="search" placeholder="Buscar médico ou especialidade" autocomplete="off" enterkeyhint="search" />
+            </div>
+          </div>
+
+          <div class="pa-layout">
+            <div class="pa-calendar" aria-labelledby="paCalMonth">
+              <div class="pa-cal-head">
+                <button type="button" class="carousel-btn pa-cal-prev" aria-label="Mês anterior">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <p id="paCalMonth" class="pa-cal-month" aria-live="polite"></p>
+                <button type="button" class="carousel-btn pa-cal-next" aria-label="Próximo mês">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="pa-cal-grid" role="grid" aria-labelledby="paCalMonth"></div>
+              <p class="pa-cal-hint"></p>
+              <ul class="pa-legend" aria-label="Legenda">
+                <li><i aria-hidden="true"></i>Dia todo</li>
+                <li><i class="is-morning" aria-hidden="true"></i>Só manhã</li>
+                <li><i class="is-afternoon" aria-hidden="true"></i>Só tarde</li>
+              </ul>
+            </div>
+
+            <div class="pa-results">
+              <p class="pa-summary" aria-live="polite"></p>
+              <ul class="pa-list" aria-label="Profissionais com atendimento no período"></ul>
+            </div>
+          </div>
+        </div>
+
+        <p class="pa-empty" hidden>Novos dias de atendimento serão divulgados em breve</p>
+        <p class="pa-status" aria-live="polite"></p>
+      </section>
+
+      <dialog id="paProDialog" class="ag-dialog pa-dialog" aria-labelledby="paProDialogTitle">
+        <div class="pa-dlg-body"></div>
+      </dialog>
 
       <section id="especialistas" class="section specialists">
         <div class="specialists-header">
@@ -363,6 +425,7 @@
     </footer>
 
     <script src="script.js"></script>
+    <script type="module" src="agenda/public-agenda.js"></script>
     <script type="module">
       import { getBlogPosts } from "./blog-data.js";
       const homeGrid = document.getElementById("homeBlogGrid");
