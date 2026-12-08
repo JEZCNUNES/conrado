@@ -610,3 +610,23 @@ button, .button, .ag-day, .ag-pro-item, .ag-chip-btn, .ag-tabs, .ag-legend,
 .pa-legend i { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1.5px solid var(--teal); background: var(--teal); }
 .pa-legend i.is-morning { border-color: var(--half); background: linear-gradient(180deg, var(--half) 50%, transparent 50%); }
 .pa-legend i.is-afternoon { border-color: var(--half); background: linear-gradient(0deg, var(--half) 50%, transparent 50%); }
+
+/* "Próximos atendimentos" dentro do topo do site:
+   computador → abaixo do texto e da foto; celular → entre o texto e a foto. */
+.hero.has-agenda {
+  grid-template-areas: "copy panel" "agenda agenda";
+  grid-template-rows: minmax(calc(100vh - 10rem), auto) auto;
+  min-height: auto;
+  row-gap: clamp(1.5rem, 4vw, 3rem);
+}
+.hero.has-agenda > .hero-copy { grid-area: copy; }
+.hero.has-agenda > .hero-panel { grid-area: panel; }
+.hero.has-agenda > .hero-agenda { grid-area: agenda; min-width: 0; }
+.hero-agenda { scroll-margin-top: 6rem; padding-top: 0.5rem; }
+.hero-agenda .pa-heading h2 { max-width: none; }
+@media (max-width: 900px) {
+  .hero.has-agenda {
+    grid-template-areas: "copy" "agenda" "panel";
+    grid-template-rows: auto;
+  }
+}
