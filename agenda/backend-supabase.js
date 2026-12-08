@@ -1,7 +1,7 @@
 // Acesso ao Supabase: Auth, banco (RLS + funções RPC), Storage e Realtime.
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_JS_URL, PHOTO_BUCKET } from './config.js';
-import { AgendaError } from './backend.js';
-import { todayISO, debounce } from './utils.js';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_JS_URL, PHOTO_BUCKET } from './config.js?v=20261208c';
+import { AgendaError } from './backend.js?v=20261208c';
+import { todayISO, debounce } from './utils.js?v=20261208c';
 
 function friendly(error, fallback) {
   const code = error?.code || error?.status;
@@ -17,6 +17,9 @@ export async function createSupabaseBackend() {
   const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, storageKey: 'conrado-agenda-auth' }
   });
+
+  const listeners = new Set();
+  let channel = null, wasConnected = false;
 
   const api = {
     mode: 'supabase',
@@ -131,13 +134,18 @@ export async function createSupabaseBackend() {
       return data.map((r) => ({ date: r.saved_date, period: r.period || 'full' }));
     },
 
-    async listUpcoming() {
-      const { data, error } = await sb.from('professional_attendance_days')
+    async listUpcoming() { return api.listRange(todayISO(), null); },
+
+    /** Atendimentos entre duas datas (a recepção logada também vê dias passados). */
+    async listRange(start, end) {
+      let q = sb.from('professional_attendance_days')
         .select('professional_id, attendance_date, period, professionals!inner(name, specialty, photo_url, is_active, sort_order)')
-        .gte('attendance_date', todayISO())
+        .gte('attendance_date', start)
         .eq('professionals.is_active', true)
         .order('attendance_date')
-        .limit(300);
+        .limit(500);
+      if (end) q = q.lte('attendance_date', end);
+      const { data, error } = await q;
       if (error) throw friendly(error, 'Não foi possível carregar os próximos atendimentos.');
       return data.map((r) => ({
         professional_id: r.professional_id,
@@ -151,32 +159,38 @@ export async function createSupabaseBackend() {
     },
 
     /**
-     * Assina as mudanças da agenda.
+     * Assina as mudanças da agenda. Várias partes da mesma página podem assinar:
+     * todas compartilham um único canal Realtime.
      *  onChange()        → algo mudou: reconsultar
      *  onDelete(key)     → remoção recebida (key = "id|data"): pode sumir já
      *  onReconnect()     → conexão voltou: reconsultar
      */
-    subscribe(name, { onChange, onDelete, onReconnect, onStatus }) {
-      let wasConnected = false;
-      const changed = debounce(() => onChange?.(), 250);
-      const channel = sb.channel(name)
-        // Aviso de reserva emitido pelo próprio banco (cobre remoções que não cheguem)
-        .on('broadcast', { event: 'agenda_changed' }, changed)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'professional_attendance_days' }, (payload) => {
-          if (payload.eventType === 'DELETE' && payload.old?.professional_id) {
-            onDelete?.(`${payload.old.professional_id}|${payload.old.attendance_date}`);
-          }
-          changed();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'professionals' }, changed)
-        .subscribe((status) => {
-          onStatus?.(status);
-          if (status === 'SUBSCRIBED') {
-            if (wasConnected) onReconnect?.();
-            wasConnected = true;
-          }
-        });
-      return () => sb.removeChannel(channel);
+    subscribe(name, handlers) {
+      const l = { ...handlers, changed: debounce(() => handlers.onChange?.(), 250) };
+      listeners.add(l);
+      if (!channel) {
+        wasConnected = false;
+        channel = sb.channel(name)
+          // Aviso de reserva emitido pelo próprio banco (cobre remoções que não cheguem)
+          .on('broadcast', { event: 'agenda_changed' }, () => listeners.forEach((x) => x.changed()))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'professional_attendance_days' }, (payload) => {
+            const key = payload.eventType === 'DELETE' && payload.old?.professional_id
+              ? `${payload.old.professional_id}|${payload.old.attendance_date}` : null;
+            listeners.forEach((x) => { if (key) x.onDelete?.(key); x.changed(); });
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'professionals' }, () => listeners.forEach((x) => x.changed()))
+          .subscribe((status) => {
+            listeners.forEach((x) => x.onStatus?.(status));
+            if (status === 'SUBSCRIBED') {
+              if (wasConnected) listeners.forEach((x) => x.onReconnect?.());
+              wasConnected = true;
+            }
+          });
+      }
+      return () => {
+        listeners.delete(l);
+        if (!listeners.size && channel) { sb.removeChannel(channel); channel = null; }
+      };
     }
   };
 

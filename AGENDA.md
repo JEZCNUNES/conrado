@@ -6,7 +6,9 @@ Tudo aqui é feito **pelo navegador**, sem digitar comandos.
 
 | Arquivo / pasta | Para que serve |
 | :--- | :--- |
-| `agendamento.html` | Página da recepção: login, escolha do profissional, calendário e gestão de profissionais. |
+| `agenda/index.html` | Página pública da agenda (`/agenda/`), sem login. |
+| `recepcao-….html` | Área da recepção (endereço secreto, enviado à parte): login, agenda, gestão e artes. |
+| `agendamento.html` | Endereço antigo: agora só leva para `/agenda/`. |
 | `agenda/` | Código da agenda (`admin.js`, `public-carousel.js`, `agenda.css`, acesso ao Supabase). |
 | `agenda/config.js` | Endereço do Supabase e chave **pública**. Nada secreto. |
 | `supabase/migrations/` | Os dois arquivos SQL que criam as tabelas, as permissões e os 30 profissionais. |
@@ -61,7 +63,7 @@ Esta pasta já está pronta para o GitHub: o modo demonstração local não vem 
 
 ## 4. Como a recepção usa
 
-1. No site, clique em **Agenda** (no menu do computador ou no menu ☰ do celular).
+1. Abra o **endereço secreto da recepção** (enviado à parte; ele não aparece em nenhum menu). Salve nos favoritos do computador e do celular da recepção.
 2. Entre com **Usuário** e **Senha** (há um botão para mostrar/ocultar a senha).
 3. Procure o profissional (pode digitar sem acento: "cecilia", "cardio"…).
 4. Toque/clique nos dias do calendário para marcar ou desmarcar. Dá para passar de mês e marcar vários dias.
@@ -108,3 +110,11 @@ Também é possível editar pelo Supabase em **Table Editor → professionals** 
 - O público lê apenas o necessário para o carrossel: nome, especialidade, foto e datas de hoje em diante. Dados internos e clínicas de exames não são públicos.
 - Cada profissional tem no máximo um registro por data (chave única). Repetir o salvamento não duplica.
 - O "dia de hoje" segue o fuso de **America/Sao_Paulo**, e as datas são dias de calendário, sem deslocamento de fuso.
+
+## Endereços
+
+- Página pública da agenda: `clinicaconradoalmeida.com.br/agenda/` (é para onde o menu "Agenda" leva).
+- Área da recepção: endereço secreto, que não aparece em menu nem no Google. Ele não está escrito neste guia de propósito.
+- Os menus usam endereços sem ".html" (`/blog`, `/agenda/`).
+
+O endereço secreto só deixa a área difícil de achar. Quem protege de verdade é o login (usuário e senha) e as regras do banco. Como o repositório no GitHub é público, quem olhar os arquivos do repositório consegue ver o nome da página.

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Todos os caminhos relativos desta página partem da raiz do site -->
+    <base href="/" />
+    <title>Agenda — Centro Clínico Conrado Almeida</title>
+    <meta name="description" content="Veja os próximos dias de atendimento dos profissionais do Centro Clínico Conrado Almeida e agende pelo WhatsApp." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
+    <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="agenda/agenda.css?v=20261208c" />
+  </head>
+  <body>
+    <header class="site-header" aria-label="Cabeçalho">
+      <a class="brand" href="/" aria-label="Centro Clínico Conrado Almeida — página inicial">
+        <img class="brand-logo" src="assets/logo-conrado-almeida.png" alt="Centro Clínico Conrado Almeida" />
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+        <span></span>
+        <span></span>
+      </button>
+      <nav id="menu" class="site-nav" aria-label="Menu principal">
+        <a href="/#inicio">Início</a>
+        <a href="/#sobre">Sobre</a>
+        <a href="/#especialistas">Especialistas</a>
+        <a href="/#servicos">Serviços</a>
+        <a href="/#fotos">Atendimentos</a>
+        <a href="/blog">Blog</a>
+        <a href="/#contato">Contato</a>
+        <a href="/agenda/" class="nav-agenda" aria-current="page">Agenda</a>
+      </nav>
+    </header>
+
+    <main class="pa-page-main">
+      <section id="proximos-atendimentos" class="section pa-section pa-page is-loading" aria-labelledby="paTitle">
+          <div class="section-heading pa-heading">
+            <p class="eyebrow">Agenda da clínica</p>
+            <h1 id="paTitle">Próximos atendimentos</h1>
+          </div>
+
+          <div class="pa-body">
+            <div class="pa-toolbar">
+              <div class="pa-chips" role="group" aria-label="Filtrar por período">
+                <button type="button" class="pa-chip" data-mode="week" aria-pressed="true">Esta semana</button>
+                <button type="button" class="pa-chip" data-mode="next" aria-pressed="false">Próxima semana</button>
+                <button type="button" class="pa-chip" data-mode="month" aria-pressed="false">Este mês</button>
+                <button type="button" class="pa-chip" data-mode="all" aria-pressed="false">Todas</button>
+                <span class="pa-chip pa-chip-custom" hidden>
+                  <span></span>
+                  <button type="button" class="pa-chip-clear" aria-label="Limpar período escolhido">&times;</button>
+                </span>
+              </div>
+              <div class="pa-search">
+                <label for="paSearch" class="pa-sr">Buscar profissional ou especialidade</label>
+                <input id="paSearch" type="search" placeholder="Buscar médico ou especialidade" autocomplete="off" enterkeyhint="search" />
+              </div>
+            </div>
+
+            <div class="pa-layout">
+              <div class="pa-calendar" aria-labelledby="paCalMonth">
+                <div class="pa-cal-head">
+                  <button type="button" class="carousel-btn pa-cal-prev" aria-label="Mês anterior">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <p id="paCalMonth" class="pa-cal-month" aria-live="polite"></p>
+                  <button type="button" class="carousel-btn pa-cal-next" aria-label="Próximo mês">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="pa-cal-grid" role="grid" aria-labelledby="paCalMonth"></div>
+                <p class="pa-cal-hint"></p>
+                <ul class="pa-legend" aria-label="Legenda">
+                  <li><i aria-hidden="true"></i>Dia todo</li>
+                  <li><i class="is-morning" aria-hidden="true"></i>Só manhã</li>
+                  <li><i class="is-afternoon" aria-hidden="true"></i>Só tarde</li>
+                </ul>
+              </div>
+
+              <div class="pa-results">
+                <p class="pa-summary" aria-live="polite"></p>
+                <ul class="pa-list" aria-label="Profissionais com atendimento no período"></ul>
+              </div>
+            </div>
+          </div>
+
+          <p class="pa-empty" hidden>Novos dias de atendimento serão divulgados em breve</p>
+          <p class="pa-status" aria-live="polite"></p>
+        </section>
+
+      <dialog id="paProDialog" class="ag-dialog pa-dialog" aria-labelledby="paProDialogTitle">
+        <div class="pa-dlg-body"></div>
+      </dialog>
+    </main>
+
+    <footer class="site-footer">
+      <img
+        class="footer-logo"
+        src="assets/logo-conrado-almeida.png"
+        alt="Centro Clínico Conrado Almeida"
+      />
+      <span>Saúde • Bem-estar • Propósito</span>
+      <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; display: flex; gap: 1.5rem; align-items: center; justify-content: center; flex-wrap: wrap;">
+        <a href="/" style="color: var(--muted); text-decoration: none;">Início</a>
+        <a href="/blog" style="color: var(--teal); text-decoration: none; font-weight: 600;">Blog</a>
+        <a href="/admin-blog" style="color: var(--muted); text-decoration: none; opacity: 0.6; font-size: 0.8rem;">Área do Redator</a>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script type="module" src="agenda/public-agenda.js?v=20261208c"></script>
+  </body>
+</html>

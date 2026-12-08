@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Recepção — Centro Clínico Conrado Almeida</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="agenda/agenda.css?v=20261208c" />
+  </head>
+  <body class="ag-body">
+    <a class="ag-skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-header" aria-label="Cabeçalho">
+      <a class="brand" href="/" aria-label="Centro Clínico Conrado Almeida — página inicial">
+        <img class="brand-logo" src="assets/logo-conrado-almeida.png" alt="Centro Clínico Conrado Almeida" />
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+        <span></span>
+        <span></span>
+      </button>
+      <nav id="menu" class="site-nav" aria-label="Menu principal">
+        <a href="/#inicio">Início</a>
+        <a href="/#sobre">Sobre</a>
+        <a href="/#especialistas">Especialistas</a>
+        <a href="/#servicos">Serviços</a>
+        <a href="/#fotos">Atendimentos</a>
+        <a href="/blog">Blog</a>
+        <a href="/#contato">Contato</a>
+        <a href="/agenda/" class="nav-agenda">Agenda</a>
+      </nav>
+    </header>
+
+    <main id="conteudo" class="ag-main" tabindex="-1">
+      <p id="demoBanner" class="ag-demo-banner" hidden>
+        Modo demonstração local — dados fictícios, salvos só neste navegador.
+      </p>
+
+      <!-- Carregando -->
+      <section id="viewLoading" class="ag-view ag-center" aria-live="polite">
+        <div class="ag-spinner" aria-hidden="true"></div>
+        <p>Carregando…</p>
+      </section>
+
+      <!-- Login -->
+      <section id="viewLogin" class="ag-view ag-center" hidden aria-labelledby="loginTitle">
+        <form id="loginForm" class="ag-card ag-auth-card" novalidate>
+          <p class="eyebrow">Área restrita</p>
+          <h1 id="loginTitle">Recepção</h1>
+          <p class="ag-muted">Entre com seu usuário e senha para editar os dias de atendimento.</p>
+
+          <div class="ag-field">
+            <label for="loginUser">Usuário</label>
+            <input id="loginUser" name="username" type="text" autocomplete="username" autocapitalize="none"
+                   spellcheck="false" required inputmode="text" enterkeyhint="next" />
+          </div>
+          <div class="ag-field">
+            <label for="loginPass">Senha</label>
+            <div class="ag-pw">
+              <input id="loginPass" name="password" type="password" autocomplete="current-password" required enterkeyhint="go" />
+              <button type="button" class="ag-pw-toggle" aria-controls="loginPass" aria-pressed="false">Mostrar</button>
+            </div>
+          </div>
+          <p id="loginError" class="ag-error" role="alert" hidden></p>
+          <button type="submit" class="button primary ag-block" id="loginSubmit">Entrar</button>
+        </form>
+      </section>
+
+      <!-- Troca obrigatória de senha -->
+      <section id="viewChangePw" class="ag-view ag-center" hidden aria-labelledby="pwTitle">
+        <form id="pwForm" class="ag-card ag-auth-card" novalidate>
+          <p class="eyebrow">Primeiro acesso</p>
+          <h1 id="pwTitle">Crie sua senha</h1>
+          <p class="ag-muted">Por segurança, troque a senha temporária antes de continuar.</p>
+          <div class="ag-field">
+            <label for="pwNew">Nova senha</label>
+            <div class="ag-pw">
+              <input id="pwNew" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pwHint" />
+              <button type="button" class="ag-pw-toggle" aria-controls="pwNew" aria-pressed="false">Mostrar</button>
+            </div>
+            <small id="pwHint" class="ag-muted">Mínimo de 8 caracteres, com letras e números.</small>
+          </div>
+          <div class="ag-field">
+            <label for="pwConfirm">Repita a nova senha</label>
+            <div class="ag-pw">
+              <input id="pwConfirm" type="password" autocomplete="new-password" required />
+              <button type="button" class="ag-pw-toggle" aria-controls="pwConfirm" aria-pressed="false">Mostrar</button>
+            </div>
+          </div>
+          <p id="pwError" class="ag-error" role="alert" hidden></p>
+          <button type="submit" class="button primary ag-block" id="pwSubmit">Salvar nova senha</button>
+          <button type="button" class="ag-link-btn" data-action="logout">Sair</button>
+        </form>
+      </section>
+
+      <!-- Aplicativo -->
+      <section id="viewApp" class="ag-view ag-app" hidden aria-labelledby="appTitle">
+        <div class="ag-topbar">
+          <div>
+            <h1 id="appTitle" class="ag-app-title">Agenda</h1>
+            <p class="ag-muted ag-small">Conectado como <strong id="whoAmI">—</strong></p>
+          </div>
+          <div class="ag-tabs" role="tablist" aria-label="Seções">
+            <button type="button" role="tab" id="tabBtnAgenda" aria-controls="tabAgenda" aria-selected="true">Agenda</button>
+            <button type="button" role="tab" id="tabBtnFull" aria-controls="tabFull" aria-selected="false" tabindex="-1">Agenda completa</button>
+            <button type="button" role="tab" id="tabBtnPros" aria-controls="tabPros" aria-selected="false" tabindex="-1">Profissionais</button>
+            <button type="button" role="tab" id="tabBtnArt" aria-controls="tabArt" aria-selected="false" tabindex="-1">Artes</button>
+          </div>
+          <button type="button" class="button secondary ag-logout" data-action="logout">Sair</button>
+        </div>
+
+        <!-- Aba Agenda -->
+        <div id="tabAgenda" role="tabpanel" aria-labelledby="tabBtnAgenda" class="ag-layout">
+          <aside class="ag-picker ag-card" id="picker" aria-labelledby="pickerTitle">
+            <h2 id="pickerTitle" class="ag-panel-title">Profissionais</h2>
+            <div class="ag-field ag-search">
+              <label for="proSearch">Buscar profissional</label>
+              <input id="proSearch" type="search" placeholder="Nome ou especialidade" autocomplete="off" enterkeyhint="search" />
+            </div>
+            <p id="proCount" class="ag-muted ag-small" aria-live="polite"></p>
+            <ul id="proList" class="ag-pro-list" aria-label="Lista de profissionais"></ul>
+          </aside>
+
+          <section class="ag-calendar ag-card" id="calPanel" aria-labelledby="selName">
+            <div id="calEmpty" class="ag-cal-empty">
+              <p><strong>Escolha um profissional</strong> para abrir o calendário de atendimentos.</p>
+            </div>
+
+            <div id="calBody" hidden>
+              <div class="ag-selected">
+                <span id="selAvatar"></span>
+                <div class="ag-selected-text">
+                  <p class="ag-small ag-muted">Profissional selecionado</p>
+                  <h2 id="selName" class="ag-selected-name">—</h2>
+                  <p id="selSpecialty" class="ag-muted"></p>
+                </div>
+                <div class="ag-selected-actions">
+                  <button type="button" class="ag-chip-btn" id="btnDetails">Dados do profissional</button>
+                  <button type="button" class="ag-chip-btn ag-only-mobile" id="btnChangePro" aria-controls="picker" aria-expanded="false">Trocar profissional</button>
+                </div>
+              </div>
+
+              <div class="ag-cal-head">
+                <button type="button" class="carousel-btn" id="calPrev" aria-label="Mês anterior">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <h3 id="calMonth" class="ag-cal-month" aria-live="polite">—</h3>
+                <button type="button" class="carousel-btn" id="calNext" aria-label="Próximo mês">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="ag-chip-btn" id="calToday">Hoje</button>
+              </div>
+
+              <p class="ag-small ag-muted ag-cal-help" id="calHelp">
+                Toque ou clique num dia para marcar; de novo para desmarcar.
+                <span class="ag-kbd-help">No teclado: setas para andar, Espaço ou Enter para marcar, Page Up/Page Down para trocar o mês, Ctrl+S para salvar.</span>
+              </p>
+              <div class="ag-period-bar">
+                <button type="button" class="ag-chip-btn ag-period-btn" id="btnPeriod" aria-expanded="false" aria-controls="periodOptions">
+                  <span class="ag-period-label">+ Período</span>
+                </button>
+                <div id="periodOptions" class="ag-period-options" role="group" aria-label="Turno ao marcar os dias" hidden>
+                  <button type="button" class="ag-period-opt" data-period="full" aria-pressed="true">Dia todo</button>
+                  <button type="button" class="ag-period-opt is-morning" data-period="morning" aria-pressed="false">Manhã</button>
+                  <button type="button" class="ag-period-opt is-afternoon" data-period="afternoon" aria-pressed="false">Tarde</button>
+                </div>
+              </div>
+              <div id="calGrid" class="ag-cal-grid" role="grid" aria-labelledby="calMonth" aria-describedby="calHelp"></div>
+
+              <ul class="ag-legend" aria-label="Legenda">
+                <li><span class="ag-dot is-saved"></span>Dia de atendimento salvo</li>
+                <li><span class="ag-dot is-add"></span>Novo (não salvo)</li>
+                <li><span class="ag-dot is-morning"></span>Só manhã</li>
+                <li><span class="ag-dot is-afternoon"></span>Só tarde</li>
+                <li><span class="ag-dot is-remove"></span>Será removido</li>
+                <li><span class="ag-dot is-today"></span>Hoje</li>
+              </ul>
+
+              <div class="ag-savebar" id="saveBar">
+                <p id="pendingInfo" class="ag-pending" aria-live="polite">Nenhuma alteração pendente</p>
+                <div class="ag-savebar-actions">
+                  <button type="button" class="button secondary" id="btnDiscard" disabled>Descartar</button>
+                  <button type="button" class="button primary" id="btnSave" disabled>Salvar alterações</button>
+                </div>
+              </div>
+              <div id="saveStatus" class="ag-status" role="status" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Aba Profissionais (gestão) -->
+        <div id="tabPros" role="tabpanel" aria-labelledby="tabBtnPros" class="ag-manage" hidden>
+          <div class="ag-card">
+            <div class="ag-manage-head">
+              <h2 class="ag-panel-title">Gestão de profissionais</h2>
+              <button type="button" class="button primary" id="btnNewPro">+ Adicionar profissional</button>
+            </div>
+            <div class="ag-field ag-search">
+              <label for="manageSearch">Buscar profissional</label>
+              <input id="manageSearch" type="search" placeholder="Nome ou especialidade" autocomplete="off" />
+            </div>
+            <p id="manageCount" class="ag-muted ag-small" aria-live="polite"></p>
+            <ul id="manageList" class="ag-manage-list" aria-label="Profissionais cadastrados"></ul>
+          </div>
+        </div>
+
+        <!-- Aba Agenda completa (mesma visão do site) -->
+        <div id="tabFull" role="tabpanel" aria-labelledby="tabBtnFull" class="ag-card" hidden>
+          <div id="agendaCompleta" class="pa-section ag-full is-loading" data-manual="1" role="region" aria-labelledby="paTitle">
+          <div class="section-heading pa-heading">
+            <p class="eyebrow">Como os pacientes veem no site</p>
+            <h2 id="paTitle">Agenda completa</h2>
+          </div>
+
+          <div class="pa-body">
+            <div class="pa-toolbar">
+              <div class="pa-chips" role="group" aria-label="Filtrar por período">
+                <button type="button" class="pa-chip" data-mode="week" aria-pressed="true">Esta semana</button>
+                <button type="button" class="pa-chip" data-mode="next" aria-pressed="false">Próxima semana</button>
+                <button type="button" class="pa-chip" data-mode="month" aria-pressed="false">Este mês</button>
+                <button type="button" class="pa-chip" data-mode="all" aria-pressed="false">Todas</button>
+                <span class="pa-chip pa-chip-custom" hidden>
+                  <span></span>
+                  <button type="button" class="pa-chip-clear" aria-label="Limpar período escolhido">&times;</button>
+                </span>
+              </div>
+              <div class="pa-search">
+                <label for="paSearch" class="pa-sr">Buscar profissional ou especialidade</label>
+                <input id="paSearch" type="search" placeholder="Buscar médico ou especialidade" autocomplete="off" enterkeyhint="search" />
+              </div>
+            </div>
+
+            <div class="pa-layout">
+              <div class="pa-calendar" aria-labelledby="paCalMonth">
+                <div class="pa-cal-head">
+                  <button type="button" class="carousel-btn pa-cal-prev" aria-label="Mês anterior">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <p id="paCalMonth" class="pa-cal-month" aria-live="polite"></p>
+                  <button type="button" class="carousel-btn pa-cal-next" aria-label="Próximo mês">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="pa-cal-grid" role="grid" aria-labelledby="paCalMonth"></div>
+                <p class="pa-cal-hint"></p>
+                <ul class="pa-legend" aria-label="Legenda">
+                  <li><i aria-hidden="true"></i>Dia todo</li>
+                  <li><i class="is-morning" aria-hidden="true"></i>Só manhã</li>
+                  <li><i class="is-afternoon" aria-hidden="true"></i>Só tarde</li>
+                </ul>
+              </div>
+
+              <div class="pa-results">
+                <p class="pa-summary" aria-live="polite"></p>
+                <ul class="pa-list" aria-label="Profissionais com atendimento no período"></ul>
+              </div>
+            </div>
+          </div>
+
+          <p class="pa-empty" hidden>Novos dias de atendimento serão divulgados em breve</p>
+          <p class="pa-status" aria-live="polite"></p>
+        </div>
+          <p class="ag-small ag-muted ag-full-link"><a href="/agenda/" target="_blank" rel="noopener">Abrir a página pública da agenda em outra aba ↗</a></p>
+        </div>
+
+        <!-- Aba Artes -->
+        <div id="tabArt" role="tabpanel" aria-labelledby="tabBtnArt" class="ag-card ar-panel" hidden>
+          <div class="ar-head">
+            <div>
+              <h2 class="ag-panel-title">Arte de divulgação</h2>
+              <p class="ag-muted ag-small">Stories 1080×1920 no padrão da clínica, até 6 profissionais por arte, gerados com a agenda da semana.</p>
+            </div>
+          </div>
+          <div class="ar-controls">
+            <div class="ar-weeknav">
+              <button type="button" class="carousel-btn ar-prev" aria-label="Semana anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p class="ar-week" aria-live="polite"></p>
+              <button type="button" class="carousel-btn ar-next" aria-label="Próxima semana">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="ag-chip-btn ar-this">Esta semana</button>
+            </div>
+            <div class="ag-field ar-title-field">
+              <label for="arTitle">Título da arte</label>
+              <input id="arTitle" class="ar-title" type="text" maxlength="40" value="ATENDIMENTOS DA SEMANA" autocomplete="off" />
+            </div>
+          </div>
+          <p class="ar-status ag-muted ag-small" aria-live="polite"></p>
+          <div class="ar-layout">
+            <div class="ar-side">
+              <h3 class="ar-sub">Ordem na arte</h3>
+              <p class="ag-muted ag-small">Primeiro quem atende todos os dias (segunda a sexta), em ordem alfabética; depois pela primeira data da semana. Troque o ícone se quiser.</p>
+              <ol class="ar-rows"></ol>
+            </div>
+            <div class="ar-main">
+              <h3 class="ar-sub">Prévia</h3>
+              <div class="ar-previews"></div>
+              <button type="button" class="button secondary ar-all" hidden>Baixar todas</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="paProDialog" class="ag-dialog pa-dialog" aria-labelledby="paProDialogTitle">
+        <div class="pa-dlg-body"></div>
+      </dialog>
+
+    <!-- Alterações pendentes ao trocar de profissional -->
+    <dialog id="dlgPending" class="ag-dialog" aria-labelledby="dlgPendingTitle">
+      <form method="dialog" class="ag-dialog-body">
+        <h2 id="dlgPendingTitle">Alterações não salvas</h2>
+        <p id="dlgPendingText"></p>
+        <div class="ag-dialog-actions">
+          <button value="continue" class="button secondary" autofocus>Continuar editando</button>
+          <button value="discard" class="button secondary ag-danger">Descartar</button>
+          <button value="save" class="button primary">Salvar e trocar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Dados do profissional (somente leitura) -->
+    <dialog id="dlgDetails" class="ag-dialog ag-dialog-wide" aria-labelledby="dlgDetailsTitle">
+      <div class="ag-dialog-body">
+        <div class="ag-dialog-head">
+          <h2 id="dlgDetailsTitle">Dados do profissional</h2>
+          <button type="button" class="ag-close" data-close aria-label="Fechar">&times;</button>
+        </div>
+        <div id="detailsContent" aria-live="polite"></div>
+        <div class="ag-dialog-actions">
+          <button type="button" class="button secondary" data-close>Fechar</button>
+          <button type="button" class="button primary" id="btnDetailsEdit">Editar dados</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Cadastro / edição de profissional -->
+    <dialog id="dlgEditor" class="ag-dialog ag-dialog-wide" aria-labelledby="dlgEditorTitle">
+      <form id="editorForm" class="ag-dialog-body" novalidate>
+        <div class="ag-dialog-head">
+          <h2 id="dlgEditorTitle">Profissional</h2>
+          <button type="button" class="ag-close" data-close aria-label="Fechar">&times;</button>
+        </div>
+
+        <fieldset class="ag-fieldset">
+          <legend>Informações do site</legend>
+          <div class="ag-photo-row">
+            <span id="edPhotoPreview"></span>
+            <div class="ag-photo-actions">
+              <label class="button secondary ag-file-btn">
+                <input type="file" id="edPhotoFile" accept="image/jpeg,image/png,image/webp" />
+                <span>Escolher foto</span>
+              </label>
+              <button type="button" class="ag-link-btn" id="edPhotoRemove">Remover foto</button>
+              <small class="ag-muted">Sem foto, o site mostra as iniciais.</small>
+            </div>
+          </div>
+          <div class="ag-grid-2">
+            <div class="ag-field">
+              <label for="edName">Nome *</label>
+              <input id="edName" type="text" required maxlength="120" autocomplete="off" />
+            </div>
+            <div class="ag-field">
+              <label for="edSpecialty">Especialidade</label>
+              <input id="edSpecialty" type="text" maxlength="200" autocomplete="off" />
+            </div>
+          </div>
+          <label class="ag-switch">
+            <input type="checkbox" id="edActive" checked />
+            <span>Ativo (aparece na agenda e no site)</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="ag-fieldset">
+          <legend>Dados internos (só a recepção vê)</legend>
+          <div class="ag-field">
+            <label for="edPhone">Telefone / WhatsApp do profissional</label>
+            <input id="edPhone" type="tel" maxlength="60" inputmode="tel" autocomplete="off" />
+          </div>
+          <div class="ag-field">
+            <label for="edNotes">Observações</label>
+            <textarea id="edNotes" rows="3" maxlength="4000" placeholder="Ex.: atende convênios X e Y; pedir documentos..."></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="ag-fieldset">
+          <legend>Clínicas onde pede exames</legend>
+          <div id="edClinics" class="ag-clinics"></div>
+          <button type="button" class="button secondary" id="edAddClinic">+ Adicionar clínica</button>
+        </fieldset>
+
+        <p id="edError" class="ag-error" role="alert" hidden></p>
+        <div class="ag-dialog-actions ag-editor-actions">
+          <button type="button" class="button secondary ag-danger" id="edDelete">Apagar profissional</button>
+          <span class="ag-spacer"></span>
+          <button type="button" class="button secondary" data-close>Cancelar</button>
+          <button type="submit" class="button primary" id="edSave">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmar exclusão -->
+    <dialog id="dlgDelete" class="ag-dialog" aria-labelledby="dlgDeleteTitle">
+      <form method="dialog" class="ag-dialog-body">
+        <h2 id="dlgDeleteTitle">Apagar profissional?</h2>
+        <p id="dlgDeleteText"></p>
+        <div class="ag-dialog-actions">
+          <button value="cancel" class="button secondary" autofocus>Cancelar</button>
+          <button value="confirm" class="button primary ag-danger-solid">Apagar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="script.js"></script>
+    <script type="module" src="agenda/admin.js?v=20261208c"></script>
+  </body>
+</html>

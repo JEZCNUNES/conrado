@@ -2,12 +2,12 @@
 // filtros por período, calendário com as fotos dos profissionais nos dias,
 // lista compacta por profissional e janela com as datas de cada profissional.
 // Carrega ao abrir, atualiza sozinha pelo Supabase Realtime e reconsulta ao reconectar.
-import { getBackend } from './backend.js';
-import { CLINIC_WHATSAPP } from './config.js';
+import { getBackend } from './backend.js?v=20261208c';
+import { CLINIC_WHATSAPP } from './config.js?v=20261208c';
 import {
   todayISO, addDaysISO, weekdayOf, monthKey, addMonths, daysInMonth, monthLabel, longDateLabel,
   dayMonthLabel, matchesSearch, h, avatar, debounce, isoToUTC
-} from './utils.js';
+} from './utils.js?v=20261208c';
 
 const EMPTY_TEXT = 'Novos dias de atendimento serão divulgados em breve';
 const WD = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -19,17 +19,17 @@ const PERIOD = { morning: 'Manhã', afternoon: 'Tarde' };
 const periodChip = (iso, period) => (PERIOD[period] ? `${wdShort(iso)} · ${PERIOD[period]} ${dayMonthLabel(iso)}` : chipLabel(iso));
 const periodText = (period) => (PERIOD[period] ? ` (${PERIOD[period].toLowerCase()})` : '');
 
-const root = document.getElementById('proximos-atendimentos');
-if (root) init();
+// Página inicial: inicia sozinho. Na área da recepção, admin.js chama initPublicAgenda().
+const homeRoot = document.getElementById('proximos-atendimentos');
+if (homeRoot && !homeRoot.dataset.manual) initPublicAgenda(homeRoot, document.getElementById('paProDialog'));
 
-function init() {
+export function initPublicAgenda(root, dlg) {
   const $ = (sel) => root.querySelector(sel);
   const els = {
     chips: $('.pa-chips'), search: $('#paSearch'), summary: $('.pa-summary'),
     calMonth: $('.pa-cal-month'), calGrid: $('.pa-cal-grid'), calPrev: $('.pa-cal-prev'), calNext: $('.pa-cal-next'),
     calHint: $('.pa-cal-hint'), list: $('.pa-list'), empty: $('.pa-empty'), status: $('.pa-status'), body: $('.pa-body')
   };
-  const dlg = document.getElementById('paProDialog');
 
   const state = {
     items: [],            // { professional_id, attendance_date, name, specialty, photo_url, sort_order }
@@ -113,7 +113,7 @@ function init() {
       if (pros.length) cls.push('has-pros');
       if (past) cls.push('is-past');
       if (d === t) cls.push('is-today');
-      if (state.start && inRange(d) && !past) cls.push('in-range');
+      if (state.start && state.end && inRange(d) && !past) cls.push('in-range');
       if (d === state.start) cls.push('is-start');
       if (d === (state.end || state.start)) cls.push('is-end');
       const faces = h('span', { class: 'pa-faces', 'aria-hidden': 'true' },
@@ -185,6 +185,45 @@ function init() {
     return [...m.values()].sort((a, b) => a.dates[0].d.localeCompare(b.dates[0].d) || (a.sort_order ?? 0) - (b.sort_order ?? 0));
   }
 
+  // Resume as datas de um profissional em poucos chips:
+  // semana com todos os dias úteis (seg–sex, de hoje em diante) → "Todos os dias".
+  function chipsFor(dates) {
+    const t = todayISO();
+    const byWeek = new Map();
+    for (const x of dates) {
+      const wk = addDaysISO(x.d, -((weekdayOf(x.d) + 6) % 7));
+      if (!byWeek.has(wk)) byWeek.set(wk, []);
+      byWeek.get(wk).push(x);
+    }
+    const spanDays = state.end ? Math.round((isoToUTC(state.end) - isoToUTC(state.start)) / 864e5) : Infinity;
+    const multiWeek = byWeek.size > 1 || spanDays > 6; // período maior que uma semana: mostra as datas
+    const chips = [];
+    for (const [wk, xs] of byWeek) {
+      const need = [0, 1, 2, 3, 4].map((i) => addDaysISO(wk, i)).filter((d) => d >= t && inRange(d));
+      const have = new Map(xs.map((x) => [x.d, x.p]));
+      const covered = need.length >= 2 && need.every((d) => have.has(d));
+      let rest = xs;
+      if (covered) {
+        const pers = new Set(need.map((d) => have.get(d)));
+        const per = pers.size === 1 ? [...pers][0] : 'full';
+        chips.push({
+          text: multiWeek ? `Todos os dias ${need[0].slice(8)}–${dayMonthLabel(need[need.length - 1])}` : 'Todos os dias',
+          p: per, label: `todos os dias úteis de ${longDateLabel(need[0])} a ${longDateLabel(need[need.length - 1])}${periodText(per)}`
+        });
+        rest = xs.filter((x) => !need.includes(x.d));
+      }
+      for (const x of rest) {
+        chips.push({ text: x.d === t ? 'Hoje' : chipLabel(x.d), p: x.p, today: x.d === t, label: longDateLabel(x.d) + periodText(x.p) });
+      }
+    }
+    return chips;
+  }
+
+  function chipEl(c) {
+    return h('span', { class: `pa-date-chip${c.today ? ' is-today' : ''}${PERIOD[c.p] ? ` is-${c.p}` : ''}` },
+      c.text, PERIOD[c.p] ? h('small', { class: 'pa-chip-per', text: PERIOD[c.p].toLowerCase() }) : null);
+  }
+
   function renderList() {
     const all = visibleItems();
     const list = all.filter((it) => inRange(it.attendance_date));
@@ -209,24 +248,47 @@ function init() {
       return;
     }
     els.list.replaceChildren(...gs.map((g) => {
-      const shown = g.dates.slice(0, 4);
+      const chips = chipsFor(g.dates);
       return h('li', {},
         h('button', {
           type: 'button', class: 'pa-row', onclick: () => openPro(g.professional_id),
-          'aria-label': `${g.name}${g.specialty ? ', ' + g.specialty : ''}. Atende ${g.dates.map((x) => longDateLabel(x.d) + periodText(x.p)).join('; ')}. Ver outras datas.`
+          'aria-label': `${g.name}${g.specialty ? ', ' + g.specialty : ''}. Atende ${chips.map((c) => c.label).join('; ')}. Ver todas as datas.`
         },
           avatar(g, 'ag-avatar pa-row-photo'),
           h('span', { class: 'pa-row-text' },
             h('span', { class: 'pa-row-name', text: g.name }),
-            g.specialty ? h('span', { class: 'pa-row-spec', text: g.specialty }) : null),
+            h('span', { class: 'pa-row-spec', text: g.specialty || '\u00a0' })),
           h('span', { class: 'pa-row-dates', 'aria-hidden': 'true' },
-            shown.map(({ d, p }) => h('span', {
-              class: `pa-date-chip${d === todayISO() ? ' is-today' : ''}${PERIOD[p] ? ` is-${p}` : ''}`,
-              text: d === todayISO() ? `Hoje${PERIOD[p] ? ' · ' + PERIOD[p] : ''}` : periodChip(d, p) })),
-            g.dates.length > 4 ? h('span', { class: 'pa-date-chip is-more', text: `+${g.dates.length - 4}` }) : null),
+            chips.map(chipEl),
+            h('span', { class: 'pa-date-chip is-more', hidden: true })),
           h('span', { class: 'pa-row-cta', 'aria-hidden': 'true', text: 'Ver datas' })));
     }));
+    fitAll();
+    document.fonts?.ready?.then(fitAll);
   }
+
+  // Datas sempre numa linha só: mostra os chips que couberem e "+N" para o resto.
+  function fitRow(box) {
+    const chips = [...box.querySelectorAll('.pa-date-chip:not(.is-more)')];
+    const more = box.querySelector('.is-more');
+    chips.forEach((c) => { c.hidden = false; });
+    more.hidden = true;
+    if (!box.clientWidth) return;
+    let hiddenCount = 0;
+    const overflow = () => box.scrollWidth > box.clientWidth + 1;
+    if (!overflow()) return;
+    more.hidden = false;
+    for (let i = chips.length - 1; i >= 1 && overflow(); i--) {
+      chips[i].hidden = true; hiddenCount++;
+      more.textContent = `+${hiddenCount}`;
+    }
+    if (!hiddenCount) more.hidden = true;
+    more.setAttribute('aria-hidden', 'true');
+    more.title = `Mais ${hiddenCount} data${hiddenCount > 1 ? 's' : ''}`;
+  }
+  const fitAll = () => els.list.querySelectorAll('.pa-row-dates').forEach(fitRow);
+  if ('ResizeObserver' in window) new ResizeObserver(debounce(fitAll, 60)).observe(els.list);
+  else window.addEventListener('resize', debounce(fitAll, 120));
 
   // ---------- Janela do profissional ----------
   function proEntries(id) {
@@ -237,6 +299,7 @@ function init() {
     const it = state.items.find((x) => x.professional_id === id);
     if (!it) return;
     state.dlgPro = it;
+    state.dlgDate = null;
     const dates = proDates(id);
     state.dlgMonth = monthKey(dates[0] || todayISO());
     renderPro();
@@ -249,6 +312,15 @@ function init() {
     if (!dates.length) { dlg.close(); return; }
     const per = new Map(entries.map((e) => [e.attendance_date, e.period || 'full']));
     const set = new Set(dates);
+    if (state.dlgDate && !set.has(state.dlgDate)) state.dlgDate = null; // data removida pela recepção
+    const picked = state.dlgDate;
+    const pick = (d) => {
+      state.dlgDate = state.dlgDate === d ? null : d; // tocar de novo desmarca
+      state.dlgMonth = monthKey(d);
+      renderPro();
+      dlg.querySelector(`[data-pick="${d}"]`)?.focus({ preventScroll: true });
+    };
+    const pickCls = (d) => (picked ? (d === picked ? ' is-picked' : ' is-dim') : '');
     const ym = state.dlgMonth, t = todayISO();
     const cells = [];
     for (let i = 0; i < weekdayOf(`${ym}-01`); i++) cells.push(h('span', { class: 'pa-cal-cell' }));
@@ -256,14 +328,19 @@ function init() {
       const d = `${ym}-${String(n).padStart(2, '0')}`;
       const on = set.has(d);
       const half = on && PERIOD[per.get(d)];
+      const cls = `pa-pday${on ? ' is-on' : ''}${half ? ' is-half' : ''}${d < t ? ' is-past' : ''}${d === t ? ' is-today' : ''}${on ? pickCls(d) : ''}`;
       cells.push(h('span', { class: 'pa-cal-cell' },
-        h('span', { class: `pa-pday${on ? ' is-on' : ''}${half ? ' is-half' : ''}${d < t ? ' is-past' : ''}${d === t ? ' is-today' : ''}`,
-          role: 'img', 'aria-label': `${longDateLabel(d)}${on ? `: atende${periodText(per.get(d))}` : ''}` },
+        h(on ? 'button' : 'span', on
+          ? { type: 'button', class: cls, dataset: { pick: d }, 'aria-pressed': String(d === picked),
+              'aria-label': `${longDateLabel(d)}: atende${periodText(per.get(d))}. Escolher esta data`, onclick: () => pick(d) }
+          : { class: cls, 'aria-hidden': 'true' },
           on ? avatar(p, 'ag-avatar pa-pday-photo') : null,
           half ? h('span', { class: 'pa-pday-period', text: half }) : null,
           h('span', { class: 'pa-day-num', text: n }))));
     }
-    const msg = `Olá! Gostaria de agendar com ${p.name} no Centro Clínico Conrado Almeida. Datas disponíveis: ${entries.slice(0, 6).map((e) => dayMonthLabel(e.attendance_date) + periodText(e.period)).join(', ')}.`;
+    const msg = picked
+      ? `Olá! Gostaria de agendar com ${p.name} no dia ${longDateLabel(picked)}${periodText(per.get(picked))} no Centro Clínico Conrado Almeida.`
+      : `Olá! Gostaria de agendar com ${p.name} no Centro Clínico Conrado Almeida. Datas disponíveis: ${entries.slice(0, 6).map((e) => dayMonthLabel(e.attendance_date) + periodText(e.period)).join(', ')}.`;
     const monthHas = (m) => dates.some((d) => monthKey(d) === m);
     const body = dlg.querySelector('.pa-dlg-body');
     body.replaceChildren(...[
@@ -285,13 +362,14 @@ function init() {
         h('div', { class: 'pa-cal-row', 'aria-hidden': 'true' }, WD.map((w) => h('span', { class: 'pa-cal-wd', text: w }))),
         h('div', { class: 'pa-pcal-grid' }, cells)),
       monthHas(ym) ? null : h('p', { class: 'pa-cal-hint', text: 'Sem atendimentos neste mês.' }),
-      h('h4', { class: 'pa-dlg-sub', text: 'Próximas datas' }),
+      h('h4', { class: 'pa-dlg-sub', text: picked ? 'Data escolhida' : 'Próximas datas — toque para escolher' }),
       h('ul', { class: 'pa-dlg-dates' }, entries.slice(0, 12).map(({ attendance_date: d, period: pp }) => h('li', {},
-        h('button', { type: 'button', class: `pa-date-chip is-btn${monthKey(d) === ym ? ' is-month' : ''}${PERIOD[pp] ? ` is-${pp}` : ''}`, text: periodChip(d, pp),
-          'aria-label': `${longDateLabel(d)}${periodText(pp)} — mostrar no calendário`,
-          onclick: () => { state.dlgMonth = monthKey(d); renderPro(); } })))),
+        h('button', { type: 'button', class: `pa-date-chip is-btn${!picked && monthKey(d) === ym ? ' is-month' : ''}${PERIOD[pp] ? ` is-${pp}` : ''}${pickCls(d)}`, text: periodChip(d, pp),
+          dataset: { pick: d }, 'aria-pressed': String(d === picked),
+          'aria-label': `${longDateLabel(d)}${periodText(pp)} — escolher esta data`,
+          onclick: () => pick(d) })))),
       h('a', { class: 'button primary pa-dlg-cta', href: `https://wa.me/${CLINIC_WHATSAPP}?text=${encodeURIComponent(msg)}`,
-        target: '_blank', rel: 'noreferrer', text: 'Agendar pelo WhatsApp' })].filter(Boolean));
+        target: '_blank', rel: 'noreferrer', text: picked ? `Agendar ${dayMonthLabel(picked)} pelo WhatsApp` : 'Agendar pelo WhatsApp' })].filter(Boolean));
     swipe(body.querySelector('.pa-pcal'), (n) => {
       const nm = addMonths(state.dlgMonth, n);
       if (nm < monthKey(t) || (n > 0 && !dates.some((d) => monthKey(d) > state.dlgMonth))) return;
@@ -299,7 +377,7 @@ function init() {
     });
   }
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { state.dlgPro = null; });
+  dlg.addEventListener('close', () => { state.dlgPro = null; state.dlgDate = null; });
 
   // ---------- Render geral ----------
   function renderAll() {

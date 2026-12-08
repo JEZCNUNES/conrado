@@ -27,13 +27,13 @@ export function getBackend() {
     backendPromise = (async () => {
       if (isDemoMode()) {
         try {
-          const mod = await import('./demo/backend-demo.js');
+          const mod = await import('./demo/backend-demo.js?v=20261208c');
           return mod.createDemoBackend();
         } catch (err) {
           console.warn('Modo demonstração indisponível; usando Supabase.', err);
         }
       }
-      const mod = await import('./backend-supabase.js');
+      const mod = await import('./backend-supabase.js?v=20261208c');
       return mod.createSupabaseBackend();
     })();
   }

@@ -17,7 +17,7 @@
     <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="blog.css" />
-    <link rel="stylesheet" href="agenda/agenda.css?v=20261208" />
+    <link rel="stylesheet" href="agenda/agenda.css?v=20261208c" />
   </head>
   <body>
     <header class="site-header" aria-label="Cabeçalho">
@@ -40,9 +40,9 @@
         <a href="#especialistas">Especialistas</a>
         <a href="#servicos">Serviços</a>
         <a href="#fotos">Atendimentos</a>
-        <a href="blog.html">Blog</a>
+        <a href="/blog">Blog</a>
         <a href="#contato">Contato</a>
-        <a href="agendamento.html" class="nav-agenda">Agenda</a>
+        <a href="/agenda/" class="nav-agenda">Agenda</a>
       </nav>
     </header>
 
@@ -366,7 +366,7 @@
             <p class="eyebrow">Conhecimento & Saúde</p>
             <h2>Artigos & Orientações do Blog</h2>
           </div>
-          <a class="button secondary blog-btn-desktop" href="blog.html">
+          <a class="button secondary blog-btn-desktop" href="/blog">
             Ver todos os artigos &rarr;
           </a>
         </div>
@@ -376,7 +376,7 @@
         </div>
 
         <div class="blog-bottom-action">
-          <a class="button secondary blog-btn-mobile" href="blog.html">
+          <a class="button secondary blog-btn-mobile" href="/blog">
             Ver todos os artigos &rarr;
           </a>
         </div>
@@ -420,20 +420,20 @@
       <span>Saúde • Bem-estar • Propósito</span>
       <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; display: flex; gap: 1.5rem; align-items: center; justify-content: center; flex-wrap: wrap;">
         <a href="#inicio" style="color: var(--muted); text-decoration: none;">Início</a>
-        <a href="blog.html" style="color: var(--teal); text-decoration: none; font-weight: 600;">Blog</a>
-        <a href="admin-blog.html" style="color: var(--muted); text-decoration: none; opacity: 0.6; font-size: 0.8rem;">Área do Redator</a>
+        <a href="/blog" style="color: var(--teal); text-decoration: none; font-weight: 600;">Blog</a>
+        <a href="/admin-blog" style="color: var(--muted); text-decoration: none; opacity: 0.6; font-size: 0.8rem;">Área do Redator</a>
       </div>
     </footer>
 
     <script src="script.js"></script>
-    <script type="module" src="agenda/public-agenda.js?v=20261208"></script>
+    <script type="module" src="agenda/public-agenda.js?v=20261208c"></script>
     <script type="module">
       import { getBlogPosts } from "./blog-data.js";
       const homeGrid = document.getElementById("homeBlogGrid");
       if (homeGrid) {
         const posts = (await getBlogPosts()).slice(0, 3);
         homeGrid.innerHTML = posts.map(p => `
-          <a href="artigo.html?slug=${encodeURIComponent(p.slug)}" class="article-card">
+          <a href="/artigo?slug=${encodeURIComponent(p.slug)}" class="article-card">
             <div class="card-img-wrap">
               <img src="${p.coverImage}" alt="${p.title}" loading="lazy" />
             </div>

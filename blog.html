@@ -20,7 +20,7 @@
   </head>
   <body class="blog-page">
     <header class="site-header" aria-label="Cabeçalho">
-      <a class="brand" href="index.html#inicio" aria-label="Clínica Conrado Almeida">
+      <a class="brand" href="/#inicio" aria-label="Clínica Conrado Almeida">
         <img
           class="brand-logo"
           src="assets/logo-conrado-almeida.png"
@@ -34,14 +34,14 @@
       </button>
 
       <nav id="menu" class="site-nav" aria-label="Menu principal">
-        <a href="index.html#inicio">Início</a>
-        <a href="index.html#sobre">Sobre</a>
-        <a href="index.html#especialistas">Especialistas</a>
-        <a href="index.html#servicos">Serviços</a>
-        <a href="index.html#fotos">Atendimentos</a>
-        <a href="blog.html" style="color: var(--teal); font-weight: 700;">Blog</a>
-        <a href="index.html#contato">Contato</a>
-        <a href="agendamento.html" style="color: var(--teal-soft); font-weight: 600;">Agenda</a>
+        <a href="/#inicio">Início</a>
+        <a href="/#sobre">Sobre</a>
+        <a href="/#especialistas">Especialistas</a>
+        <a href="/#servicos">Serviços</a>
+        <a href="/#fotos">Atendimentos</a>
+        <a href="/blog" style="color: var(--teal); font-weight: 700;">Blog</a>
+        <a href="/#contato">Contato</a>
+        <a href="/agenda/" style="color: var(--teal-soft); font-weight: 600;">Agenda</a>
       </nav>
     </header>
 
@@ -49,7 +49,7 @@
       <div class="blog-container">
         <!-- Breadcrumbs -->
         <nav class="breadcrumb-nav" aria-label="Navegação estrutural">
-          <a href="index.html">Início</a>
+          <a href="/">Início</a>
           <span class="breadcrumb-sep">/</span>
           <span>Blog Conrado</span>
         </nav>
@@ -116,7 +116,7 @@
       />
       <span>Saúde • Bem-estar • Propósito</span>
       <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem;">
-        <a href="admin-blog.html" style="color: var(--muted); text-decoration: none; opacity: 0.7; font-size: 0.8rem; transition: opacity 0.2s ease;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
+        <a href="/admin-blog" style="color: var(--muted); text-decoration: none; opacity: 0.7; font-size: 0.8rem; transition: opacity 0.2s ease;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
           🔒 Painel do Redator
         </a>
       </div>
@@ -206,7 +206,7 @@
           featuredArea.innerHTML = `
             <article class="featured-article">
               <div class="featured-img-wrap">
-                <a href="artigo.html?slug=${encodeURIComponent(featured.slug)}" aria-label="${featured.title}">
+                <a href="/artigo?slug=${encodeURIComponent(featured.slug)}" aria-label="${featured.title}">
                   <img src="${featured.coverImage}" alt="${featured.title}" />
                 </a>
               </div>
@@ -218,7 +218,7 @@
                   <span>${featured.readTime}</span>
                 </div>
                 <h2 class="featured-title">
-                  <a href="artigo.html?slug=${encodeURIComponent(featured.slug)}" style="color: inherit; text-decoration: none;">
+                  <a href="/artigo?slug=${encodeURIComponent(featured.slug)}" style="color: inherit; text-decoration: none;">
                     ${featured.title}
                   </a>
                 </h2>
@@ -231,7 +231,7 @@
                       <small style="color: var(--teal-soft); font-size: 0.78rem;">${featured.author?.role}</small>
                     </div>
                   </div>
-                  <a href="artigo.html?slug=${encodeURIComponent(featured.slug)}" class="read-more-link">
+                  <a href="/artigo?slug=${encodeURIComponent(featured.slug)}" class="read-more-link">
                     Ler artigo completo
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </a>
@@ -259,7 +259,7 @@
         articlesGrid.innerHTML = postList
           .map(
             (p) => `
-          <a href="artigo.html?slug=${encodeURIComponent(p.slug)}" class="article-card">
+          <a href="/artigo?slug=${encodeURIComponent(p.slug)}" class="article-card">
             <div class="card-img-wrap">
               <img src="${p.coverImage}" alt="${p.title}" loading="lazy" />
             </div>

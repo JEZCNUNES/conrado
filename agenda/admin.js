@@ -1,9 +1,11 @@
 // Página de Agendamento: login, seleção de profissional, calendário e gestão.
-import { getBackend } from './backend.js';
+import { getBackend } from './backend.js?v=20261208c';
+import { initPublicAgenda } from './public-agenda.js?v=20261208c';
+import { initArtPanel } from './arte.js?v=20261208c';
 import {
   todayISO, monthKey, addMonths, daysInMonth, weekdayOf, addDaysISO, monthLabel, longDateLabel,
   normalize, matchesSearch, h, avatar, telHref, whatsappHref, mapsHref, prepareSquarePhoto, debounce
-} from './utils.js';
+} from './utils.js?v=20261208c';
 
 const $ = (id) => document.getElementById(id);
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -110,7 +112,7 @@ async function enterApp() {
   await loadProfessionals();
   $('proSearch').focus();
   state.unsubscribe = state.api.subscribe(state.api.PUBLIC_CHANNEL, {
-    onChange: refreshFromServer,
+    onChange: () => { refreshFromServer(); artPanel?.refresh(); },
     onReconnect: refreshFromServer
   });
 }
@@ -181,7 +183,8 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 // ---------------------------------------------------------------- Abas
-const tabs = [$('tabBtnAgenda'), $('tabBtnPros')];
+const tabs = [$('tabBtnAgenda'), $('tabBtnFull'), $('tabBtnPros'), $('tabBtnArt')];
+let fullStarted = false, artPanel = null;
 function selectTab(btn, focus = false) {
   tabs.forEach((t) => {
     const on = t === btn;
@@ -190,7 +193,15 @@ function selectTab(btn, focus = false) {
     $(t.getAttribute('aria-controls')).hidden = !on;
   });
   if (focus) btn.focus();
-  if (btn === tabs[1]) renderManageList();
+  if (btn === $('tabBtnPros')) renderManageList();
+  if (btn === $('tabBtnFull') && !fullStarted) {
+    fullStarted = true;
+    initPublicAgenda($('agendaCompleta'), $('paProDialog'));
+  }
+  if (btn === $('tabBtnArt')) {
+    artPanel ||= initArtPanel($('tabArt'), state.api);
+    artPanel.show();
+  }
 }
 tabs.forEach((t) => {
   t.addEventListener('click', () => selectTab(t));

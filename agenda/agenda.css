@@ -630,3 +630,111 @@ button, .button, .ag-day, .ag-pro-item, .ag-chip-btn, .ag-tabs, .ag-legend,
     grid-template-rows: auto;
   }
 }
+
+/* Janela do profissional: data escolhida em destaque, as outras apagadas */
+button.pa-pday { border: 0; padding: 0; width: 100%; font: inherit; cursor: pointer; }
+.pa-pday.is-on:hover .pa-pday-photo { box-shadow: 0 0 0 3px rgba(85,199,191,0.35); }
+.pa-pday.is-dim, .pa-date-chip.is-dim { opacity: 0.35; filter: grayscale(0.6); }
+.pa-pday.is-picked .pa-pday-photo { border-width: 3px; border-color: #ffe2a8; border-style: solid; box-shadow: 0 0 0 4px rgba(255,226,168,0.35); }
+.pa-pday.is-picked .pa-day-num { background: #ffe2a8; }
+.pa-date-chip.is-btn.is-picked { background: var(--teal); color: #0c1b20; border-color: var(--teal); }
+.pa-date-chip.is-btn.is-picked::before { border-color: #0c1b20; }
+
+/* ---------- Abas da recepção (4 abas) ---------- */
+.ag-tabs { flex-wrap: wrap; }
+.ag-tabs [role="tab"] { white-space: nowrap; }
+@media (max-width: 620px) {
+  .ag-tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 1.2rem; }
+  .ag-tabs [role="tab"] { padding: 0 0.6rem; font-size: 0.92rem; }
+}
+
+/* ---------- Agenda completa (visão do site dentro da recepção) ---------- */
+.ag-full .pa-heading { margin-bottom: 1rem; }
+.ag-full .pa-heading h2 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
+.ag-full-link { margin: 1rem 0 0; }
+.ag-full-link a { color: var(--teal-soft); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Artes ---------- */
+.ar-head { margin-bottom: 0.75rem; }
+.ar-head p { margin: 0.2rem 0 0; }
+.ar-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.25rem; }
+.ar-weeknav { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.ar-weeknav .carousel-btn { width: 2.75rem; height: 2.75rem; flex: none; }
+.ar-week { margin: 0; min-width: 12rem; text-align: center; font-family: "Cormorant Garamond", serif; font-size: 1.35rem; font-weight: 700; }
+.ar-title-field { flex: 1 1 16rem; max-width: 24rem; }
+.ar-status:empty { display: none; }
+.ar-layout { display: grid; grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-top: 0.5rem; }
+.ar-sub { margin: 0 0 0.35rem; font-family: Inter, sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal-soft); }
+.ar-side .ag-small { margin: 0 0 0.6rem; }
+.ar-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.ar-row {
+  display: grid; grid-template-columns: 1.6rem auto minmax(0, 1fr); grid-template-areas: "pos photo text" "pos photo icon";
+  align-items: center; gap: 0.15rem 0.6rem; padding: 0.5rem 0.6rem;
+  border: 1px solid rgba(85,199,191,0.18); border-radius: 0.9rem; background: rgba(255,255,255,0.025);
+}
+.ar-pos { grid-area: pos; font-weight: 800; color: var(--teal); text-align: center; }
+.ar-row > .ag-avatar { grid-area: photo; }
+.ar-row > .ag-pro-text { grid-area: text; }
+.ar-icon-select {
+  grid-area: icon; justify-self: start; max-width: 100%; min-height: 2.3rem; padding: 0 0.6rem;
+  border: 1px solid var(--line); border-radius: 0.6rem; background: rgba(8,16,22,0.6); color: var(--white); font: inherit; font-size: 0.82rem;
+}
+.ar-empty { padding: 1rem; text-align: center; color: var(--muted); border: 1px dashed rgba(85,199,191,0.4); border-radius: 1rem; }
+.ar-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.ar-card { margin: 0; display: grid; gap: 0.5rem; }
+.ar-canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 0.9rem; box-shadow: 0 14px 30px rgba(0,0,0,0.35); background: #eef7f6; }
+.ar-card figcaption { display: grid; gap: 0.4rem; }
+.ar-cap { font-weight: 600; font-size: 0.9rem; }
+.ar-actions { display: flex; gap: 0.4rem; }
+.ar-btn { flex: 1; min-height: 2.75rem; padding: 0.4rem 0.8rem; }
+.ar-all { margin-top: 1rem; min-height: 2.9rem; padding: 0.5rem 1.2rem; }
+@media (max-width: 959px) {
+  .ar-layout { grid-template-columns: minmax(0, 1fr); }
+  .ar-main { order: -1; }
+}
+@media (max-width: 620px) {
+  .ar-weeknav { width: 100%; }
+  .ar-week { flex: 1; min-width: 0; font-size: 1.15rem; }
+  .ar-title-field { max-width: none; }
+  .ar-previews { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .ar-card { width: min(100%, 20rem); }
+}
+
+/* Calendário do site: "+N" vira uma bolinha no canto do dia (nunca sai da caixinha) */
+.pa-day { position: relative; overflow: hidden; }
+.pa-faces { max-width: 100%; }
+.pa-face { width: 1.3rem; height: 1.3rem; margin-left: -0.5rem; flex: none; }
+.pa-more {
+  position: absolute; top: 0.18rem; right: 0.18rem; margin: 0;
+  min-width: 1.05rem; height: 1.05rem; padding: 0 0.2rem; border-radius: 999px;
+  background: var(--teal); color: #0c1b20; font-size: 0.58rem; font-weight: 800; line-height: 1.05rem; text-align: center;
+}
+@media (max-width: 620px) {
+  .pa-face { width: 1.1rem; height: 1.1rem; margin-left: -0.45rem; }
+  .pa-more { top: 0.12rem; right: 0.12rem; min-width: 0.95rem; height: 0.95rem; line-height: 0.95rem; font-size: 0.52rem; }
+}
+
+/* Proteção: a agenda nunca fica mais larga que a tela */
+.hero > *, .pa-layout > *, .pa-toolbar > *, .pa-results, .pa-calendar { min-width: 0; }
+.pa-section, .pa-body, .pa-toolbar { max-width: 100%; }
+.pa-chips { min-width: 0; max-width: 100%; }
+@media (max-width: 620px) { .pa-chips { width: auto; margin: 0; padding: 0.1rem 0 0.3rem; } }
+/* "+N" no canto de baixo, junto das fotinhas (não cobre o número do dia) */
+.pa-more { top: auto; bottom: 0.2rem; right: 0.15rem; box-shadow: 0 0 0 2px #142430; }
+@media (max-width: 620px) { .pa-more { top: auto; bottom: 0.15rem; right: 0.1rem; } }
+
+/* Página pública /agenda/ */
+.pa-page-main { min-height: 70vh; }
+.pa-page { padding-top: clamp(1.5rem, 4vw, 3rem); }
+.pa-page .pa-heading h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); }
+
+/* Chips de data mais curtos: "Qua 09/12" + "tarde" pequeno */
+.pa-date-chip .pa-chip-per { margin-left: 0.3rem; font-size: 0.68rem; font-weight: 700; opacity: 0.9; }
+.pa-date-chip.is-more { cursor: pointer; }
+.pa-row:hover .pa-date-chip.is-more { background: rgba(85,199,191,0.18); color: var(--white); }
+.pa-row-dates { row-gap: 0.35rem; }
+
+/* Datas numa linha só (o que não couber vira "+N") */
+.pa-row-dates { flex-wrap: nowrap; overflow: hidden; min-width: 0; }
+.pa-row-dates .pa-date-chip { flex: none; }
+.pa-row-dates .pa-date-chip[hidden] { display: none; }

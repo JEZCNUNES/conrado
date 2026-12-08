@@ -21,7 +21,7 @@
   </head>
   <body class="blog-page">
     <header class="site-header" aria-label="Cabeçalho">
-      <a class="brand" href="index.html#inicio" aria-label="Clínica Conrado Almeida">
+      <a class="brand" href="/#inicio" aria-label="Clínica Conrado Almeida">
         <img
           class="brand-logo"
           src="assets/logo-conrado-almeida.png"
@@ -35,14 +35,14 @@
       </button>
 
       <nav id="menu" class="site-nav" aria-label="Menu principal">
-        <a href="index.html#inicio">Início</a>
-        <a href="index.html#sobre">Sobre</a>
-        <a href="index.html#especialistas">Especialistas</a>
-        <a href="index.html#servicos">Serviços</a>
-        <a href="index.html#fotos">Atendimentos</a>
-        <a href="blog.html" style="color: var(--teal); font-weight: 700;">Blog</a>
-        <a href="index.html#contato">Contato</a>
-        <a href="agendamento.html" style="color: var(--teal-soft); font-weight: 600;">Agenda</a>
+        <a href="/#inicio">Início</a>
+        <a href="/#sobre">Sobre</a>
+        <a href="/#especialistas">Especialistas</a>
+        <a href="/#servicos">Serviços</a>
+        <a href="/#fotos">Atendimentos</a>
+        <a href="/blog" style="color: var(--teal); font-weight: 700;">Blog</a>
+        <a href="/#contato">Contato</a>
+        <a href="/agenda/" style="color: var(--teal-soft); font-weight: 600;">Agenda</a>
       </nav>
     </header>
 
@@ -50,16 +50,16 @@
       <div class="blog-container">
         <!-- Navegação Breadcrumb / Voltar ao Blog -->
         <nav class="breadcrumb-nav" aria-label="Navegação estrutural">
-          <a href="blog.html" class="breadcrumb-back-link">
+          <a href="/blog" class="breadcrumb-back-link">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
             <span>Voltar ao Blog</span>
           </a>
           <div class="breadcrumb-trail">
-            <a href="index.html">Início</a>
+            <a href="/">Início</a>
             <span class="breadcrumb-sep">/</span>
-            <a href="blog.html">Blog</a>
+            <a href="/blog">Blog</a>
             <span class="breadcrumb-sep">/</span>
             <span id="breadcrumbCategory">Saúde</span>
             <span class="breadcrumb-sep breadcrumb-title-sep">/</span>
@@ -177,7 +177,7 @@
           <p style="color: var(--muted); margin-bottom: 2rem; max-width: 480px; margin-inline: auto;">
             O artigo solicitado pode ter sido renomeado, removido ou o endereço digitado está incorreto.
           </p>
-          <a href="blog.html" class="btn-admin primary" style="text-decoration: none;">
+          <a href="/blog" class="btn-admin primary" style="text-decoration: none;">
             ← Voltar para o Blog
           </a>
         </div>
@@ -207,8 +207,8 @@
       />
       <span>Saúde • Bem-estar • Propósito</span>
       <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem;">
-        <a href="blog.html" style="color: var(--muted); text-decoration: none; margin-right: 1.5rem;">← Blog</a>
-        <a href="admin-blog.html" style="color: var(--muted); text-decoration: none; opacity: 0.7; font-size: 0.8rem;">🔒 Painel do Redator</a>
+        <a href="/blog" style="color: var(--muted); text-decoration: none; margin-right: 1.5rem;">← Blog</a>
+        <a href="/admin-blog" style="color: var(--muted); text-decoration: none; opacity: 0.7; font-size: 0.8rem;">🔒 Painel do Redator</a>
       </div>
     </footer>
 
@@ -333,7 +333,7 @@
           relatedGrid.innerHTML = related
             .map(
               (p) => `
-            <a href="artigo.html?slug=${encodeURIComponent(p.slug)}" class="article-card">
+            <a href="/artigo?slug=${encodeURIComponent(p.slug)}" class="article-card">
               <div class="card-img-wrap">
                 <img src="${p.coverImage}" alt="${p.title}" loading="lazy" />
               </div>

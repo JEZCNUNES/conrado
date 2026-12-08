@@ -1,9 +1,10 @@
-PARTE 3 de 3 - paginas do site (4 arquivos) - FACA POR ULTIMO
-
-1. No GitHub, volte para a pagina inicial do repositorio "conrado"
+ATUALIZACAO COMPLETA DA AGENDA - um envio so
+=============================================
+1. No GitHub, abra a PAGINA INICIAL do repositorio "conrado"
    (fora de qualquer pasta).
 2. Clique em "Add file" > "Upload files".
-3. Arraste os 4 arquivos desta pasta: index.html, agendamento.html,
-   AGENDA.md e README.md.
-4. Clique em "Commit changes".
-5. Espere 1 a 2 minutos (Deployments verde) e recarregue o site.
+3. Selecione TUDO desta pasta (Ctrl+A): as pastas "agenda" e "assets"
+   e os arquivos soltos. Arraste tudo junto.
+4. Confira na lista: devem aparecer "agenda/arte.js", "agenda/index.html",
+   "assets/logo-ca-arte.png", "index.html" etc.
+5. Clique em "Commit changes" e espere 1 a 2 minutos.
