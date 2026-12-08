@@ -738,3 +738,95 @@ button.pa-pday { border: 0; padding: 0; width: 100%; font: inherit; cursor: poin
 .pa-row-dates { flex-wrap: nowrap; overflow: hidden; min-width: 0; }
 .pa-row-dates .pa-date-chip { flex: none; }
 .pa-row-dates .pa-date-chip[hidden] { display: none; }
+
+/* Artes: período e reordenar */
+.ar-modes { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.3rem; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(8,16,22,0.45); }
+.ar-mode { min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.ar-mode[aria-pressed="true"] { background: var(--teal); color: #0c1b20; }
+.ar-row { grid-template-columns: 1.6rem auto minmax(0, 1fr) auto; grid-template-areas: "pos photo text move" "pos photo icon move"; }
+.ar-move { grid-area: move; display: grid; gap: 0.3rem; }
+.ar-move-btn {
+  width: 2.5rem; height: 2.2rem; border: 1px solid var(--line); border-radius: 0.6rem;
+  background: rgba(85,199,191,0.08); color: var(--teal-soft); font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+}
+.ar-move-btn:hover:not(:disabled) { background: var(--teal); color: #0c1b20; }
+.ar-move-btn:disabled { opacity: 0.3; cursor: default; }
+.ar-reset { margin: 0 0 0.6rem; }
+.ar-all-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.ar-all-actions .button { min-height: 2.9rem; padding: 0.5rem 1.2rem; }
+.ar-all { margin-top: 0; }
+@media (max-width: 620px) {
+  .ar-modes { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border-radius: 1rem; }
+  .ar-mode { padding: 0 0.4rem; }
+  .ar-all-actions .button { flex: 1; }
+}
+
+/* ==========================================================================
+   Fotos da clínica — versão compacta no topo do site
+   computador: abaixo do texto e da foto · celular: logo abaixo do título
+   ========================================================================== */
+.hero.has-agenda { grid-template-areas: "copy panel" "photos photos" "agenda agenda"; grid-template-rows: minmax(calc(100vh - 12rem), auto) auto auto; }
+.hero.has-agenda > .hero-photos { grid-area: photos; min-width: 0; }
+@media (max-width: 900px) {
+  .hero.has-agenda { grid-template-areas: "copy" "photos" "agenda" "panel"; grid-template-rows: auto; }
+}
+.hero-photos { scroll-margin-top: 6rem; }
+.hp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
+.hp-head .eyebrow { margin: 0; }
+.hp-hint { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.hp-strip {
+  list-style: none; margin: 0; padding: 0.25rem 0.1rem 0.6rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 6 * 0.75rem) / 7); gap: 0.75rem;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  scrollbar-width: thin; scrollbar-color: rgba(85,199,191,0.4) transparent;
+}
+.hp-strip li { scroll-snap-align: start; min-width: 0; }
+.hp-thumb {
+  display: block; width: 100%; padding: 0; border: 1px solid rgba(85,199,191,0.3); border-radius: 0.9rem; overflow: hidden;
+  background: #12232c; cursor: zoom-in; aspect-ratio: 4 / 3;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hp-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hp-thumb:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: 0 10px 24px rgba(0,0,0,0.35); }
+@media (max-width: 1100px) { .hp-strip { grid-auto-columns: calc((100% - 4 * 0.75rem) / 5); } }
+@media (max-width: 620px) {
+  .hp-strip { grid-auto-columns: 42%; gap: 0.6rem; }
+  .hp-hint { font-size: 0.76rem; }
+}
+
+/* Foto ampliada */
+.pv-dialog {
+  width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0;
+  background: rgba(5, 10, 14, 0.94); color: var(--white);
+}
+.pv-dialog::backdrop { background: rgba(5, 10, 14, 0.7); }
+.pv-dialog[open] { display: grid; place-items: center; }
+html.pv-open { overflow: hidden; }
+.pv-figure { margin: 0; display: grid; justify-items: center; gap: 0.75rem; max-width: min(92vw, 1100px); }
+.pv-img { display: block; max-width: 100%; max-height: calc(100dvh - 9rem); width: auto; height: auto; border-radius: 0.9rem; box-shadow: 0 20px 60px rgba(0,0,0,0.6); transition: opacity 0.2s ease; }
+.pv-img.is-loading { opacity: 0.35; }
+.pv-caption { text-align: center; font-size: 0.95rem; color: var(--muted); padding: 0 3.5rem; }
+.pv-count { color: var(--teal-soft); font-weight: 600; margin-left: 0.4rem; white-space: nowrap; }
+.pv-btn {
+  position: fixed; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%;
+  border: 1px solid rgba(85,199,191,0.5); background: rgba(14,25,33,0.85); color: var(--white); cursor: pointer;
+}
+.pv-btn svg { width: 1.4rem; height: 1.4rem; }
+.pv-btn:hover { background: var(--teal); color: #0c1b20; }
+.pv-close { top: max(0.9rem, env(safe-area-inset-top)); right: 0.9rem; font-size: 1.8rem; line-height: 1; }
+.pv-prev { left: 0.9rem; top: 50%; transform: translateY(-50%); }
+.pv-next { right: 0.9rem; top: 50%; transform: translateY(-50%); }
+@media (max-width: 620px) {
+  .pv-prev, .pv-next { top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); transform: none; }
+  .pv-prev { left: calc(50% - 3.6rem); }
+  .pv-next { right: calc(50% - 3.6rem); }
+  .pv-img { max-height: calc(100dvh - 11rem); }
+}
+
+.pa-day.is-closed { opacity: 0.35; }
+
+/* Botão geral de WhatsApp embaixo da agenda */
+.pa-wa { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; margin-top: 1.1rem; text-align: center; }
+.pa-wa p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.pa-wa .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: min(100%, 24rem); }
+.pa-wa svg { width: 1.2rem; height: 1.2rem; flex: none; }

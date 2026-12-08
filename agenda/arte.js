@@ -1,7 +1,7 @@
 // Gerador de artes de divulgação "Atendimentos da semana" (stories 1080×1920).
 // Segue o padrão das artes da clínica: fundo claro, logo, título, até 6
 // profissionais por arte com foto, nome, especialidade, ícone e datas.
-import { todayISO, addDaysISO, weekdayOf, dayMonthLabel, normalize, initials, safePhotoUrl, h, avatar, debounce } from './utils.js?v=20261208e';
+import { todayISO, addDaysISO, weekdayOf, dayMonthLabel, normalize, initials, safePhotoUrl, h, avatar, debounce } from './utils.js?v=20261208j';
 
 const W = 1080, H = 1920;
 const TEAL = '#1fa4a9', TEAL_DARK = '#17827e', INK = '#2f3436';
@@ -51,12 +51,21 @@ export function iconFor(specialty) {
 export function weekStartOf(iso) { return addDaysISO(iso, -((weekdayOf(iso) + 6) % 7)); } // segunda
 const sortName = (n) => normalize(n).replace(/^(dra?|dr)\.?\s+/, '');
 
-/** Agrupa por profissional e ordena: quem atende todos os dias (seg–sex) primeiro, em ordem
- *  alfabética; depois pela primeira data da semana e, no empate, alfabética. */
-export function buildRows(items, weekStart) {
-  const weekdays = [0, 1, 2, 3, 4].map((i) => addDaysISO(weekStart, i));
+const WD_ABBR = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const wdAbbr = (iso) => WD_ABBR[weekdayOf(iso)];
+const joinE = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} E ${list[list.length - 1]}` : list.join(''));
+const MONTHS = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+export const monthName = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1];
+
+/** Agrupa por profissional e ordena:
+ *  1º quem atende todos os dias úteis (seg–sex) do período, em ordem alfabética;
+ *  depois pela primeira data (segunda antes de terça…) e, no mesmo dia, ordem alfabética. */
+export function buildRows(items, start, end) {
+  const weekdays = [];
+  for (let d = start; d <= end; d = addDaysISO(d, 1)) { const w = weekdayOf(d); if (w >= 1 && w <= 5) weekdays.push(d); }
   const m = new Map();
   for (const it of items) {
+    if (it.attendance_date < start || it.attendance_date > end) continue;
     if (!m.has(it.professional_id)) m.set(it.professional_id, { ...it, dates: [] });
     m.get(it.professional_id).dates.push({ d: it.attendance_date, p: it.period || 'full' });
   }
@@ -64,7 +73,7 @@ export function buildRows(items, weekStart) {
   for (const r of rows) {
     r.dates.sort((a, b) => a.d.localeCompare(b.d));
     const set = new Set(r.dates.map((x) => x.d));
-    r.everyDay = weekdays.every((d) => set.has(d));
+    r.everyDay = weekdays.length >= 2 && weekdays.every((d) => set.has(d));
   }
   return rows.sort((a, b) =>
     (b.everyDay - a.everyDay)
@@ -72,7 +81,8 @@ export function buildRows(items, weekStart) {
     || sortName(a.name).localeCompare(sortName(b.name), 'pt-BR'));
 }
 
-/** Texto das datas no padrão das artes: "02/12", "02/12 e 04/12", "30/11 a 02/12", "TODOS OS DIAS". */
+/** Texto das datas: dia da semana abreviado em cima e as datas embaixo.
+ *  "QUA" / "09/12" · "SEG E QUA" / "07/12 e 09/12" · "TER A QUI" / "08/12 a 10/12" · "TODOS OS" / "DIAS". */
 export function dateLabel(row) {
   const ds = row.dates.map((x) => x.d);
   const halves = new Set(row.dates.map((x) => x.p));
@@ -82,13 +92,19 @@ export function dateLabel(row) {
   else if (halves.has('morning') || halves.has('afternoon')) sub = 'VER TURNOS';
   if (row.everyDay) return { small: 'TODOS OS', lines: ['DIAS'], sub };
   const consecutive = ds.every((d, i) => i === 0 || addDaysISO(ds[i - 1], 1) === d);
-  if (ds.length === 1) return { lines: [dayMonthLabel(ds[0])], sub };
-  if (ds.length === 2) return { lines: [`${dayMonthLabel(ds[0])} e`, dayMonthLabel(ds[1])], sub };
-  if (consecutive) return { lines: [`${dayMonthLabel(ds[0])} a`, dayMonthLabel(ds[ds.length - 1])], sub };
+  if (ds.length === 1) return { small: wdAbbr(ds[0]), lines: [dayMonthLabel(ds[0])], sub };
+  if (ds.length === 2) return { small: `${wdAbbr(ds[0])} E ${wdAbbr(ds[1])}`, lines: [`${dayMonthLabel(ds[0])} e`, dayMonthLabel(ds[1])], sub };
+  if (consecutive) return { small: `${wdAbbr(ds[0])} A ${wdAbbr(ds[ds.length - 1])}`, lines: [`${dayMonthLabel(ds[0])} a`, dayMonthLabel(ds[ds.length - 1])], sub };
+  const uniqWd = [...new Set(ds.map((d) => weekdayOf(d)))].sort((x, y) => ((x + 6) % 7) - ((y + 6) % 7)).map((w) => WD_ABBR[w]);
   const sameMonth = ds.every((d) => d.slice(5, 7) === ds[0].slice(5, 7));
+  if (ds.length > 10 && sameMonth) return { small: `TODA ${joinE(uniqWd)}`, lines: [`DE ${monthName(ds[0])}`], sub };
   const parts = ds.map((d, i) => (sameMonth && i < ds.length - 1 ? d.slice(8) : dayMonthLabel(d)));
   const half = Math.ceil(parts.length / 2);
-  return { lines: [`${parts.slice(0, half).join(', ')}${half < parts.length ? ',' : ''}`, parts.slice(half).join(', ').replace(/, ([^,]*)$/, ' e $1')], sub };
+  return {
+    small: joinE(uniqWd),
+    lines: [`${parts.slice(0, half).join(', ')}${half < parts.length ? ',' : ''}`, parts.slice(half).join(', ').replace(/, ([^,]*)$/, ' e $1')].filter(Boolean),
+    sub
+  };
 }
 
 // ---------------------------------------------------------------- Desenho
@@ -233,12 +249,12 @@ async function drawRow(ctx, row, y, iconKey) {
   const dx = L.DX, dw = L.DW;
   const lab = dateLabel(row);
   ctx.textAlign = 'center'; ctx.fillStyle = INK;
-  const big = lab.lines.length === 1 ? 42 : 38;
+  const big = lab.lines.length === 1 ? 42 : (lab.small && lab.sub ? 33 : 37); // 4 linhas: letra um pouco menor
   const bs = Math.min(...lab.lines.map((l) => { spaced(ctx, 4); return fitFont(ctx, l, 500, big, SERIF, dw, 24); }));
   const smallH = lab.small ? 30 : 0, subH = lab.sub ? 28 : 0;
   const total = smallH + lab.lines.length * bs * 1.02 + subH;
   let dy = cy - total / 2;
-  if (lab.small) { ctx.font = `500 25px ${SERIF}`; spaced(ctx, 3); dy += 24; ctx.fillText(lab.small, dx, dy); dy += 6; }
+  if (lab.small) { spaced(ctx, 3); const sm = fitFont(ctx, lab.small, 500, 25, SERIF, dw + 10, 15); ctx.font = `500 ${sm}px ${SERIF}`; dy += 24; ctx.fillText(lab.small, dx, dy); dy += 6; }
   ctx.font = `500 ${bs}px ${SERIF}`; spaced(ctx, 4);
   for (const l of lab.lines) { dy += bs * 0.98; ctx.fillText(l, dx, dy); dy += bs * 0.04; }
   if (lab.sub) { ctx.font = `500 22px ${SERIF}`; spaced(ctx, 2.5); dy += 26; ctx.fillText(lab.sub, dx, dy); }
@@ -277,35 +293,91 @@ export async function renderArt(canvas, rows, { title = 'ATENDIMENTOS DA SEMANA'
 }
 
 // ---------------------------------------------------------------- Tela "Arte de divulgação"
+const JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
+const fmtDayLong = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+
 export function initArtPanel(root, api) {
   const $ = (sel) => root.querySelector(sel);
-  const state = { weekStart: weekStartOf(todayISO()), rows: [], icons: loadIcons(), rendering: 0 };
+  const state = { mode: 'week', anchor: todayISO(), rows: [], icons: loadIcons(), rendering: 0, order: null, orderKey: '', titleTouched: false };
 
   function loadIcons() { try { return JSON.parse(localStorage.getItem(ICON_KEY)) || {}; } catch { return {}; } }
   function saveIcons() { try { localStorage.setItem(ICON_KEY, JSON.stringify(state.icons)); } catch { /* sem armazenamento */ } }
 
-  const weekEnd = () => addDaysISO(state.weekStart, 6);
-  const fileBase = () => `atendimentos-${dayMonthLabel(state.weekStart).replace('/', '-')}-a-${dayMonthLabel(weekEnd()).replace('/', '-')}`;
+  // ----- período -----
+  function range() {
+    const a = state.anchor;
+    if (state.mode === 'day') return [a, a];
+    if (state.mode === 'week') { const s = weekStartOf(a); return [s, addDaysISO(s, 6)]; }
+    const s = `${a.slice(0, 7)}-01`;
+    const last = new Date(Date.UTC(Number(a.slice(0, 4)), Number(a.slice(5, 7)), 0)).getUTCDate();
+    return [s, `${a.slice(0, 7)}-${String(last).padStart(2, '0')}`];
+  }
+  function periodLabel() {
+    const [s, e] = range();
+    if (state.mode === 'day') { const t = fmtDayLong.format(new Date(`${s}T00:00:00Z`)); return t.charAt(0).toUpperCase() + t.slice(1); }
+    if (state.mode === 'week') return `Semana de ${dayMonthLabel(s)} a ${dayMonthLabel(e)}`;
+    const m = monthName(s); return `${m.charAt(0)}${m.slice(1).toLowerCase()} de ${s.slice(0, 4)}`;
+  }
+  function autoTitle() {
+    const [s] = range();
+    if (state.mode === 'day') return `ATENDIMENTOS DO DIA ${dayMonthLabel(s)}`;
+    if (state.mode === 'week') return 'ATENDIMENTOS DA SEMANA';
+    return `ATENDIMENTOS DE ${monthName(s)}`;
+  }
+  function fileBase() {
+    const [s, e] = range();
+    if (state.mode === 'day') return `atendimentos-${dayMonthLabel(s).replace('/', '-')}`;
+    if (state.mode === 'week') return `atendimentos-${dayMonthLabel(s).replace('/', '-')}-a-${dayMonthLabel(e).replace('/', '-')}`;
+    return `atendimentos-${normalize(monthName(s))}-${s.slice(0, 4)}`;
+  }
+  const periodKey = () => `${state.mode}:${range().join('_')}`;
+
+  function syncControls() {
+    root.querySelectorAll('.ar-mode').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
+    const unit = { day: ['Dia anterior', 'Próximo dia', 'Hoje'], week: ['Semana anterior', 'Próxima semana', 'Esta semana'], month: ['Mês anterior', 'Próximo mês', 'Este mês'] }[state.mode];
+    $('.ar-prev').setAttribute('aria-label', unit[0]); $('.ar-next').setAttribute('aria-label', unit[1]); $('.ar-this').textContent = unit[2];
+    $('.ar-week').textContent = periodLabel();
+    if (!state.titleTouched) $('.ar-title').value = autoTitle();
+  }
+
+  // ----- dados e ordem -----
+  function applyOrder(rows) {
+    if (!state.order || state.orderKey !== periodKey()) { state.order = null; return rows; }
+    const pos = new Map(state.order.map((id, i) => [id, i]));
+    return [...rows].sort((a, b) => (pos.get(a.professional_id) ?? 1e9) - (pos.get(b.professional_id) ?? 1e9));
+  }
 
   async function load() {
-    $('.ar-week').textContent = `Semana de ${dayMonthLabel(state.weekStart)} a ${dayMonthLabel(weekEnd())}`;
+    syncControls();
     $('.ar-status').textContent = 'Carregando…';
+    const [s, e] = range();
     try {
-      const items = await api.listRange(state.weekStart, weekEnd());
-      state.rows = buildRows(items, state.weekStart);
+      const items = await api.listRange(s, e);
+      state.rows = applyOrder(buildRows(items, s, e));
       $('.ar-status').textContent = '';
     } catch (err) {
       state.rows = [];
-      $('.ar-status').textContent = err.message || 'Não foi possível carregar a semana.';
+      $('.ar-status').textContent = err.message || 'Não foi possível carregar o período.';
     }
     renderList();
     await renderPreviews();
   }
 
+  function move(i, delta) {
+    const j = i + delta;
+    if (j < 0 || j >= state.rows.length) return;
+    const rows = [...state.rows]; [rows[i], rows[j]] = [rows[j], rows[i]];
+    state.rows = rows; state.order = rows.map((r) => r.professional_id); state.orderKey = periodKey();
+    renderList();
+    root.querySelector(`.ar-row[data-id="${rows[j].professional_id}"] [data-dir="${delta < 0 ? 'up' : 'down'}"]`)?.focus();
+    renderPreviews();
+  }
+
   function renderList() {
     const list = $('.ar-rows');
+    $('.ar-reset').hidden = !state.order;
     if (!state.rows.length) {
-      list.replaceChildren(h('li', { class: 'ar-empty', text: 'Nenhum atendimento nesta semana. Marque os dias na aba Agenda.' }));
+      list.replaceChildren(h('li', { class: 'ar-empty', text: 'Nenhum atendimento neste período. Marque os dias na aba Agenda.' }));
       return;
     }
     list.replaceChildren(...state.rows.map((r, i) => {
@@ -318,26 +390,31 @@ export function initArtPanel(root, api) {
         saveIcons(); renderPreviews();
       });
       const lab = dateLabel(r);
-      return h('li', { class: 'ar-row' },
+      return h('li', { class: 'ar-row', dataset: { id: r.professional_id } },
         h('span', { class: 'ar-pos', text: String(i + 1) }),
         avatar(r),
         h('span', { class: 'ag-pro-text' },
           h('span', { class: 'ag-pro-name', text: r.name }),
           h('span', { class: 'ag-pro-spec', text: [lab.small, ...lab.lines, lab.sub].filter(Boolean).join(' ') })),
+        h('span', { class: 'ar-move' },
+          h('button', { type: 'button', class: 'ar-move-btn', dataset: { dir: 'up' }, disabled: i === 0, 'aria-label': `Subir ${r.name}`, text: '↑', onclick: () => move(i, -1) }),
+          h('button', { type: 'button', class: 'ar-move-btn', dataset: { dir: 'down' }, disabled: i === state.rows.length - 1, 'aria-label': `Descer ${r.name}`, text: '↓', onclick: () => move(i, 1) })),
         sel);
     }));
   }
+
+  const pagesOf = (rows) => {
+    const n = Math.ceil(rows.length / PER_ART), per = Math.ceil(rows.length / n), out = [];
+    for (let i = 0; i < rows.length; i += per) out.push(rows.slice(i, i + per)); // equilibrado: 13 → 5, 5 e 3
+    return out;
+  };
 
   async function renderPreviews() {
     const box = $('.ar-previews');
     const ticket = ++state.rendering;
     if (!state.rows.length) { box.replaceChildren(); $('.ar-all').hidden = true; return; }
-    // Divide de forma equilibrada (ex.: 13 profissionais → 5, 5 e 3), máximo 6 por arte
-    const nPages = Math.ceil(state.rows.length / PER_ART);
-    const per = Math.ceil(state.rows.length / nPages);
-    const pages = [];
-    for (let i = 0; i < state.rows.length; i += per) pages.push(state.rows.slice(i, i + per));
-    const title = $('.ar-title').value.trim() || 'ATENDIMENTOS DA SEMANA';
+    const pages = pagesOf(state.rows);
+    const title = $('.ar-title').value.trim() || autoTitle();
     const cards = [];
     for (let i = 0; i < pages.length; i++) {
       const canvas = document.createElement('canvas');
@@ -347,15 +424,18 @@ export function initArtPanel(root, api) {
       await renderArt(canvas, pages[i], { title, icons: state.icons });
       if (ticket !== state.rendering) return; // outra atualização começou
       const name = `${fileBase()}${pages.length > 1 ? `-${i + 1}` : ''}.png`;
+      canvas.dataset.file = name;
       cards.push(h('figure', { class: 'ar-card' }, canvas,
         h('figcaption', {},
-          h('span', { class: 'ar-cap', text: pages.length > 1 ? `Arte ${i + 1} de ${pages.length}` : 'Arte da semana' }),
+          h('span', { class: 'ar-cap', text: pages.length > 1 ? `Arte ${i + 1} de ${pages.length}` : 'Arte' }),
           h('span', { class: 'ar-actions' },
             h('button', { type: 'button', class: 'button primary ar-btn', text: 'Baixar', onclick: () => download(canvas, name) }),
-            canShareFiles() ? h('button', { type: 'button', class: 'button secondary ar-btn', text: 'Compartilhar', onclick: () => share(canvas, name) }) : null))));
+            canShareFiles() ? h('button', { type: 'button', class: 'button secondary ar-btn', text: 'Compartilhar', onclick: () => share([canvas]) }) : null))));
     }
     box.replaceChildren(...cards);
     $('.ar-all').hidden = pages.length < 2;
+    $('.ar-all').textContent = `Baixar todas (${pages.length} artes em .zip)`;
+    $('.ar-share-all').hidden = pages.length < 2 || !canShareFiles();
   }
 
   const toBlob = (canvas) => new Promise((res, rej) => {
@@ -364,28 +444,55 @@ export function initArtPanel(root, api) {
   function canShareFiles() {
     try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch { return false; }
   }
-  async function download(canvas, name) {
-    try {
-      const url = URL.createObjectURL(await toBlob(canvas));
-      const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    } catch (err) { $('.ar-status').textContent = `Não foi possível baixar: ${err.message}`; }
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  async function share(canvas, name) {
+  async function download(canvas, name) {
+    try { saveBlob(await toBlob(canvas), name); } catch (err) { $('.ar-status').textContent = `Não foi possível baixar: ${err.message}`; }
+  }
+  async function share(canvases) {
     try {
-      const file = new File([await toBlob(canvas)], name, { type: 'image/png' });
-      await navigator.share({ files: [file], title: 'Atendimentos da semana' });
+      const files = await Promise.all(canvases.map(async (c) => new File([await toBlob(c)], c.dataset.file, { type: 'image/png' })));
+      await navigator.share({ files, title: 'Atendimentos' });
     } catch (err) { if (err?.name !== 'AbortError') $('.ar-status').textContent = 'Não foi possível compartilhar. Use "Baixar".'; }
   }
-
-  $('.ar-prev').addEventListener('click', () => { state.weekStart = addDaysISO(state.weekStart, -7); load(); });
-  $('.ar-next').addEventListener('click', () => { state.weekStart = addDaysISO(state.weekStart, 7); load(); });
-  $('.ar-this').addEventListener('click', () => { state.weekStart = weekStartOf(todayISO()); load(); });
-  $('.ar-title').addEventListener('input', debounce(renderPreviews, 400));
-  $('.ar-all').addEventListener('click', async () => {
+  async function downloadAll() {
     const canvases = [...root.querySelectorAll('.ar-canvas')];
-    for (let i = 0; i < canvases.length; i++) { await download(canvases[i], `${fileBase()}-${i + 1}.png`); await new Promise((r) => setTimeout(r, 400)); }
-  });
+    const btn = $('.ar-all'); const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Preparando…';
+    try {
+      const { default: JSZip } = await import(JSZIP_URL);
+      const zip = new JSZip();
+      for (const c of canvases) zip.file(c.dataset.file, await toBlob(c));
+      saveBlob(await zip.generateAsync({ type: 'blob' }), `${fileBase()}.zip`);
+    } catch {
+      // sem o .zip: baixa uma por uma
+      for (const c of canvases) { await download(c, c.dataset.file); await new Promise((r) => setTimeout(r, 450)); }
+    } finally { btn.disabled = false; btn.textContent = label; }
+  }
+
+  // ----- eventos -----
+  root.querySelectorAll('.ar-mode').forEach((b) => b.addEventListener('click', () => {
+    if (state.mode === b.dataset.mode) return;
+    state.mode = b.dataset.mode; state.titleTouched = false; load();
+  }));
+  const step = (dir) => {
+    if (state.mode === 'day') state.anchor = addDaysISO(state.anchor, dir);
+    else if (state.mode === 'week') state.anchor = addDaysISO(state.anchor, 7 * dir);
+    else { const d = new Date(`${state.anchor.slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + dir); state.anchor = d.toISOString().slice(0, 10); }
+    if (!state.titleTouched || state.mode === 'day') state.titleTouched = false;
+    load();
+  };
+  $('.ar-prev').addEventListener('click', () => step(-1));
+  $('.ar-next').addEventListener('click', () => step(1));
+  $('.ar-this').addEventListener('click', () => { state.anchor = todayISO(); load(); });
+  $('.ar-title').addEventListener('input', () => { state.titleTouched = true; debouncedPreview(); });
+  const debouncedPreview = debounce(renderPreviews, 400);
+  $('.ar-reset').addEventListener('click', () => { state.order = null; load(); });
+  $('.ar-all').addEventListener('click', downloadAll);
+  $('.ar-share-all').addEventListener('click', () => share([...root.querySelectorAll('.ar-canvas')]));
 
   let started = false;
   return {

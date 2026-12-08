@@ -1,7 +1,7 @@
 // Acesso ao Supabase: Auth, banco (RLS + funções RPC), Storage e Realtime.
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_JS_URL, PHOTO_BUCKET } from './config.js?v=20261208e';
-import { AgendaError } from './backend.js?v=20261208e';
-import { todayISO, debounce } from './utils.js?v=20261208e';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_JS_URL, PHOTO_BUCKET } from './config.js?v=20261208j';
+import { AgendaError } from './backend.js?v=20261208j';
+import { todayISO, debounce } from './utils.js?v=20261208j';
 
 function friendly(error, fallback) {
   const code = error?.code || error?.status;

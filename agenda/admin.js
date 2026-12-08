@@ -1,11 +1,11 @@
 // Página de Agendamento: login, seleção de profissional, calendário e gestão.
-import { getBackend } from './backend.js?v=20261208e';
-import { initPublicAgenda } from './public-agenda.js?v=20261208e';
-import { initArtPanel } from './arte.js?v=20261208e';
+import { getBackend } from './backend.js?v=20261208j';
+import { initPublicAgenda } from './public-agenda.js?v=20261208j';
+import { initArtPanel } from './arte.js?v=20261208j';
 import {
   todayISO, monthKey, addMonths, daysInMonth, weekdayOf, addDaysISO, monthLabel, longDateLabel,
   normalize, matchesSearch, h, avatar, telHref, whatsappHref, mapsHref, prepareSquarePhoto, debounce
-} from './utils.js?v=20261208e';
+} from './utils.js?v=20261208j';
 
 const $ = (id) => document.getElementById(id);
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];

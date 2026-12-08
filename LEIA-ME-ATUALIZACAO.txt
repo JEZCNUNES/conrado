@@ -1,0 +1,18 @@
+ATUALIZAÇÃO — 08/12/2026
+
+O que mudou:
+- Fotos da clínica: faixa compacta de miniaturas no topo (no celular, logo abaixo do título). Tocar amplia.
+- "Esta semana" acende só de hoje até sábado; domingo fica apagado (só acende se tiver atendimento).
+- "Próxima semana" = segunda a sábado da semana seguinte.
+- Botão "Agendar atendimento" do topo leva ao calendário.
+- Novo botão "Agendar atendimento via WhatsApp" embaixo da agenda (mensagem sem profissional).
+- Todos os botões de WhatsApp do site (início, agenda, especialistas, blog e artigos) vão para (62) 99909-8070.
+
+Como subir (pelo site do GitHub):
+1. Descompacte este zip.
+2. No repositório JEZCNUNES/conrado: Add file > Upload files.
+3. Arraste TUDO de dentro da pasta descompactada (as pastas "agenda", "assets" e os arquivos soltos) para a janela.
+   O GitHub mantém as pastas e substitui os arquivos com o mesmo nome.
+4. Commit changes. Em 1–2 minutos o site atualiza (se não aparecer, abra numa aba anônima).
+
+Não precisa rodar nada no Supabase. Fotos dos profissionais e datas ficam no Supabase e NÃO são alteradas por este upload.

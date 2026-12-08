@@ -11,8 +11,10 @@ Tudo aqui é feito **pelo navegador**, sem digitar comandos.
 | `agendamento.html` | Endereço antigo: agora só leva para `/agenda/`. |
 | `agenda/` | Código da agenda (`admin.js`, `public-carousel.js`, `agenda.css`, acesso ao Supabase). |
 | `agenda/config.js` | Endereço do Supabase e chave **pública**. Nada secreto. |
+| `agenda/demo/` | Modo demonstração local (senha de teste 1235). **Não enviar ao GitHub.** |
 | `supabase/migrations/` | Os dois arquivos SQL que criam as tabelas, as permissões e os 30 profissionais. |
 | `assets/especialistas/rosto/` | Fotos recortadas no formato redondo usado nos cards. |
+| `abrir-demonstracao-agenda.bat` | Clique duplo para testar no seu computador com dados fictícios. |
 | `index.html` | Ganhou a seção **Próximos atendimentos** e o link **Agendamento** no menu (também no blog). |
 
 ---
@@ -57,7 +59,7 @@ Onde ver as chaves: **Project Settings → API Keys**.
 ## 3. Publicar no GitHub Pages
 
 Envie os arquivos novos e alterados para o repositório, como você já faz com o site.
-Esta pasta já está pronta para o GitHub: o modo demonstração local não vem nela.
+**Não envie a pasta `agenda/demo/`** (o `.gitignore` já a exclui se você usar o GitHub Desktop; no envio pelo site do GitHub, simplesmente não arraste essa pasta).
 
 ---
 
@@ -83,9 +85,9 @@ Mostra a agenda de todos os profissionais exatamente como os pacientes veem no s
 
 ### Artes de divulgação (aba "Artes")
 - Gera stories **1080×1920** no padrão da clínica (fundo claro, logo, "ATENDIMENTOS DA SEMANA", foto, nome, especialidade, ícone e datas).
-- Escolha a semana com as setas. Até 6 profissionais por arte; se houver mais, o site divide em várias artes equilibradas (ex.: 13 → 5, 5 e 3).
-- **Ordem:** primeiro quem atende todos os dias (segunda a sexta), em ordem alfabética; depois pela primeira data da semana e, no empate, ordem alfabética.
-- Datas no formato das artes: "02/12", "02/12 e 04/12", "30/11 a 02/12", "TODOS OS DIAS", com "À TARDE"/"PELA MANHÃ" quando for meio período.
+- Escolha **Um dia**, **Semana** ou **Mês inteiro** e use as setas. Até 6 profissionais por arte; se houver mais, o site divide em várias artes equilibradas (ex.: 13 → 5, 5 e 3). **Baixar todas** entrega um .zip com todas as artes do período.
+- **Ordem automática:** primeiro quem atende todos os dias úteis do período (ordem alfabética); depois quem começa na segunda, depois terça…; no mesmo dia, ordem alfabética. Use **↑ ↓** para mudar e **Voltar para a ordem automática** para desfazer.
+- Datas com o dia da semana em cima: "QUA / 09/12", "SEG E QUA / 07/12 e 09/12", "TER A QUI / 08/12 a 10/12", "TODOS OS DIAS", com "À TARDE"/"PELA MANHÃ" quando for meio período.
 - O ícone é escolhido pela especialidade; dá para trocar na lista "Ordem na arte" (fica lembrado neste navegador).
 - O título pode ser editado. Botões **Baixar** (PNG) e, no celular, **Compartilhar** (manda direto para Instagram/WhatsApp).
 
@@ -103,7 +105,17 @@ Também é possível editar pelo Supabase em **Table Editor → professionals** 
 
 ---
 
-## 5. Segurança (o que o banco garante)
+## 5. Testar no seu computador sem mexer no Supabase
+
+Dê **clique duplo** em `abrir-demonstracao-agenda.bat`. Abrem duas abas:
+- **Agendamento**: usuário `admin`, senha `1235`.
+- **Página inicial**, na seção *Próximos atendimentos*: marque e salve dias na outra aba e veja os cards aparecerem e sumirem.
+
+Os dados da demonstração são fictícios e ficam só naquele navegador. Esse modo funciona apenas no endereço `localhost`; no site publicado, ele não existe.
+
+---
+
+## 6. Segurança (o que o banco garante)
 
 - Só contas cadastradas em `staff_accounts`, ativas e com a senha já trocada, conseguem gravar.
 - Gravações só acontecem pela função `save_attendance_changes`, que confere a permissão por dentro. A tabela não aceita gravação direta.

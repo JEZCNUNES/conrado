@@ -2,12 +2,12 @@
 // filtros por período, calendário com as fotos dos profissionais nos dias,
 // lista compacta por profissional e janela com as datas de cada profissional.
 // Carrega ao abrir, atualiza sozinha pelo Supabase Realtime e reconsulta ao reconectar.
-import { getBackend } from './backend.js?v=20261208e';
-import { CLINIC_WHATSAPP } from './config.js?v=20261208e';
+import { getBackend } from './backend.js?v=20261208j';
+import { CLINIC_WHATSAPP } from './config.js?v=20261208j';
 import {
   todayISO, addDaysISO, weekdayOf, monthKey, addMonths, daysInMonth, monthLabel, longDateLabel,
   dayMonthLabel, matchesSearch, h, avatar, debounce, isoToUTC
-} from './utils.js?v=20261208e';
+} from './utils.js?v=20261208j';
 
 const EMPTY_TEXT = 'Novos dias de atendimento serão divulgados em breve';
 const WD = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -45,11 +45,17 @@ export function initPublicAgenda(root, dlg) {
   let api = null, loading = false, again = false, lastToday = todayISO();
 
   // ---------- Períodos ----------
+  // Semana da clínica: segunda a sábado.
+  const mondayOf = (d) => addDaysISO(d, -((weekdayOf(d) + 6) % 7));
+  function currentMonday() {
+    const t = todayISO(), wd = weekdayOf(t);
+    return wd === 0 ? addDaysISO(t, 1) : mondayOf(t); // domingo: já vale a semana seguinte
+  }
   function rangeFor(mode) {
-    const t = todayISO();
-    const endOfWeek = addDaysISO(t, (7 - weekdayOf(t)) % 7); // domingo
-    if (mode === 'week') return [t, endOfWeek];
-    if (mode === 'next') return [addDaysISO(endOfWeek, 1), addDaysISO(endOfWeek, 7)];
+    const t = todayISO(), mon = currentMonday();
+    // Clínica abre de segunda a sábado: domingo nunca entra no destaque
+    if (mode === 'week') return [t > mon ? t : mon, addDaysISO(mon, 5)];
+    if (mode === 'next') return [addDaysISO(mon, 7), addDaysISO(mon, 12)];
     if (mode === 'month') return [t, `${monthKey(t)}-${String(daysInMonth(monthKey(t))).padStart(2, '0')}`];
     if (mode === 'all') return [t, null];
     return [state.start, state.end];
@@ -59,8 +65,7 @@ export function initPublicAgenda(root, dlg) {
     state.anchor = null;
     if (mode !== 'custom') {
       [state.start, state.end] = rangeFor(mode);
-      if (mode === 'next') state.month = monthKey(state.start);
-      else state.month = monthKey(todayISO());
+      state.month = monthKey(mode === 'next' || mode === 'week' ? state.start : todayISO());
     }
     if (fromUser) state.userPicked = true;
     renderAll();
@@ -94,6 +99,29 @@ export function initPublicAgenda(root, dlg) {
     return m;
   }
 
+  function dayButton(d, pros, t) {
+    const past = d < t;
+    const cls = ['pa-day'];
+    if (pros.length) cls.push('has-pros');
+    if (past) cls.push('is-past');
+    if (d === t) cls.push('is-today');
+    const closed = weekdayOf(d) === 0 && !pros.length; // domingo sem atendimento fica apagado
+    if (closed) cls.push('is-closed');
+    if (state.start && state.end && inRange(d) && !past && !closed) cls.push('in-range');
+    if (d === state.start && !closed) cls.push('is-start');
+    if (d === (state.end || state.start) && !closed) cls.push('is-end');
+    const max = 2;
+    const faces = h('span', { class: 'pa-faces', 'aria-hidden': 'true' },
+      pros.slice(0, max).map((it) => avatar(it, `ag-avatar pa-face${PERIOD[it.period] ? ' is-half' : ''}`)),
+      pros.length > max ? h('span', { class: 'pa-more', text: `+${pros.length - max}` }) : null);
+    const label = `${longDateLabel(d)}${d === t ? ', hoje' : ''}: ${pros.length
+      ? `${pros.length} profissiona${pros.length > 1 ? 'is' : 'l'} — ${pros.map((p) => p.name + periodText(p.period)).join(', ')}` : 'sem atendimentos'}`;
+    return h('button', {
+      type: 'button', class: cls.join(' '), dataset: { date: d }, 'aria-label': label,
+      'aria-disabled': past ? 'true' : null, 'aria-pressed': String(!!(state.start && state.mode === 'custom' && inRange(d))),
+      tabindex: d === state.focusDate ? '0' : '-1'
+    }, h('span', { class: 'pa-day-num', text: Number(d.slice(8)) }), pros.length ? faces : null);
+  }
   function renderCalendar() {
     const ym = state.month, t = todayISO();
     const map = byDate(visibleItems());
@@ -107,26 +135,7 @@ export function initPublicAgenda(root, dlg) {
     for (let i = 0; i < lead; i++) cells.push(h('span', { role: 'gridcell', class: 'pa-cal-cell' }));
     for (let n = 1; n <= daysInMonth(ym); n++) {
       const d = `${ym}-${String(n).padStart(2, '0')}`;
-      const pros = map.get(d) || [];
-      const past = d < t;
-      const cls = ['pa-day'];
-      if (pros.length) cls.push('has-pros');
-      if (past) cls.push('is-past');
-      if (d === t) cls.push('is-today');
-      if (state.start && state.end && inRange(d) && !past) cls.push('in-range');
-      if (d === state.start) cls.push('is-start');
-      if (d === (state.end || state.start)) cls.push('is-end');
-      const faces = h('span', { class: 'pa-faces', 'aria-hidden': 'true' },
-        pros.slice(0, 2).map((it) => avatar(it, `ag-avatar pa-face${PERIOD[it.period] ? ' is-half' : ''}`)),
-        pros.length > 2 ? h('span', { class: 'pa-more', text: `+${pros.length - 2}` }) : null);
-      const label = `${longDateLabel(d)}${d === t ? ', hoje' : ''}: ${pros.length
-        ? `${pros.length} profissiona${pros.length > 1 ? 'is' : 'l'} — ${pros.map((p) => p.name + periodText(p.period)).join(', ')}` : 'sem atendimentos'}`;
-      cells.push(h('span', { role: 'gridcell', class: 'pa-cal-cell' },
-        h('button', {
-          type: 'button', class: cls.join(' '), dataset: { date: d }, 'aria-label': label,
-          'aria-disabled': past ? 'true' : null, 'aria-pressed': String(!!(state.start && state.mode === 'custom' && inRange(d))),
-          tabindex: d === state.focusDate ? '0' : '-1'
-        }, h('span', { class: 'pa-day-num', text: n }), pros.length ? faces : null)));
+      cells.push(h('span', { role: 'gridcell', class: 'pa-cal-cell' }, dayButton(d, map.get(d) || [], t)));
     }
     while (cells.length % 7) cells.push(h('span', { role: 'gridcell', class: 'pa-cal-cell' }));
     const rows = [];
@@ -406,6 +415,7 @@ export function initPublicAgenda(root, dlg) {
         const [s, e] = rangeFor('week');
         const weekHas = state.items.some((it) => it.attendance_date >= s && it.attendance_date <= e);
         state.mode = weekHas ? 'week' : 'all';
+        state.month = monthKey(weekHas ? s : todayISO());
       }
       els.status.textContent = '';
       renderAll();
