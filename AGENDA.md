@@ -7,7 +7,7 @@ Tudo aqui é feito **pelo navegador**, sem digitar comandos.
 | Arquivo / pasta | Para que serve |
 | :--- | :--- |
 | `agenda/index.html` | Página pública da agenda (`/agenda/`), sem login. |
-| `recepcao-….html` | Área da recepção (endereço secreto, enviado à parte): login, agenda, gestão e artes. |
+| `recepcao.html` | Área da recepção (`/recepcao`): login, agenda, gestão e artes. Não aparece em nenhum menu. |
 | `agendamento.html` | Endereço antigo: agora só leva para `/agenda/`. |
 | `agenda/` | Código da agenda (`admin.js`, `public-carousel.js`, `agenda.css`, acesso ao Supabase). |
 | `agenda/config.js` | Endereço do Supabase e chave **pública**. Nada secreto. |
@@ -63,7 +63,7 @@ Esta pasta já está pronta para o GitHub: o modo demonstração local não vem 
 
 ## 4. Como a recepção usa
 
-1. Abra o **endereço secreto da recepção** (enviado à parte; ele não aparece em nenhum menu). Salve nos favoritos do computador e do celular da recepção.
+1. Abra **clinicaconradoalmeida.com.br/recepcao** (não aparece em nenhum menu). Salve nos favoritos do computador e do celular da recepção.
 2. Entre com **Usuário** e **Senha** (há um botão para mostrar/ocultar a senha).
 3. Procure o profissional (pode digitar sem acento: "cecilia", "cardio"…).
 4. Toque/clique nos dias do calendário para marcar ou desmarcar. Dá para passar de mês e marcar vários dias.
@@ -114,7 +114,7 @@ Também é possível editar pelo Supabase em **Table Editor → professionals** 
 ## Endereços
 
 - Página pública da agenda: `clinicaconradoalmeida.com.br/agenda/` (é para onde o menu "Agenda" leva).
-- Área da recepção: endereço secreto, que não aparece em menu nem no Google. Ele não está escrito neste guia de propósito.
+- Área da recepção: `clinicaconradoalmeida.com.br/recepcao` (fora dos menus e do Google).
 - Os menus usam endereços sem ".html" (`/blog`, `/agenda/`).
 
-O endereço secreto só deixa a área difícil de achar. Quem protege de verdade é o login (usuário e senha) e as regras do banco. Como o repositório no GitHub é público, quem olhar os arquivos do repositório consegue ver o nome da página.
+A proteção da área da recepção é o login (usuário e senha) e as regras do banco: sem a senha, ninguém consegue alterar nada.
