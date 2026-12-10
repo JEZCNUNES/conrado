@@ -13,6 +13,16 @@
     <link rel="icon" type="image/png" href="imgs/logoconrado.png" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="blog.css" />
+    <style>
+      .form-hint { margin: 0.45rem 0 0; font-size: 0.8rem; color: var(--muted); }
+      .more-opts { margin: 0.5rem 0 0.25rem; border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius-sm, 10px); background: rgba(255,255,255,0.02); }
+      .more-opts > summary { cursor: pointer; padding: 0.85rem 1rem; font-weight: 600; color: var(--teal); list-style: none; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .more-opts > summary::-webkit-details-marker { display: none; }
+      .more-opts > summary::before { content: "▸"; transition: transform 0.2s; }
+      .more-opts[open] > summary::before { transform: rotate(90deg); }
+      .more-opts > summary span { font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+      .more-opts-body { padding: 0.25rem 1rem 0.5rem; }
+    </style>
   </head>
   <body class="blog-page">
     <header class="site-header" aria-label="Cabeçalho">
@@ -128,7 +138,7 @@
           <input type="hidden" id="fieldPostId" />
 
           <div class="form-group">
-            <label class="form-label" for="fieldTitle">Título do Artigo *</label>
+            <label class="form-label" for="fieldTitle">Título *</label>
             <input
               type="text"
               id="fieldTitle"
@@ -138,63 +148,21 @@
             />
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
-            <div class="form-group">
-              <label class="form-label" for="fieldCategory">Categoria *</label>
-              <input
-                type="text"
-                id="fieldCategory"
-                class="form-control"
-                list="categoryList"
-                required
-                placeholder="Ex: Pneumologia"
-              />
-              <datalist id="categoryList">
-                <option value="Pneumologia" />
-                <option value="Odontologia" />
-                <option value="Exames de Imagem" />
-                <option value="Estética & Saúde" />
-                <option value="Pediatria" />
-                <option value="Clínica Geral" />
-              </datalist>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="fieldReadTime">Tempo Estimado de Leitura</label>
-              <input
-                type="text"
-                id="fieldReadTime"
-                class="form-control"
-                placeholder="Ex: 5 min de leitura"
-              />
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
-            <div class="form-group">
-              <label class="form-label" for="fieldAuthorName">Nome do Autor / Especialista</label>
-              <input
-                type="text"
-                id="fieldAuthorName"
-                class="form-control"
-                placeholder="Ex: Dra. Ana Cecília Conrado"
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="fieldAuthorRole">Especialidade / Cargo</label>
-              <input
-                type="text"
-                id="fieldAuthorRole"
-                class="form-control"
-                placeholder="Ex: Pneumologista"
-              />
-            </div>
+          <div class="form-group">
+            <label class="form-label" for="fieldContent">Texto do artigo *</label>
+            <textarea
+              id="fieldContent"
+              class="form-control"
+              rows="12"
+              required
+              placeholder="Escreva normalmente, como num WhatsApp.&#10;&#10;Deixe uma linha em branco entre os parágrafos.&#10;Para um subtítulo, comece a linha com ## (ex.: ## Quando procurar o médico)&#10;Para lista, comece cada linha com - (traço)."
+            ></textarea>
+            <p class="form-hint">O resumo do card e o tempo de leitura são criados sozinhos a partir do texto.</p>
           </div>
 
           <!-- Imagem de Capa do Artigo com Upload e Conversão WebP -->
           <div class="form-group">
-            <label class="form-label" for="fieldCoverSelect">Imagem de Capa do Artigo</label>
+            <label class="form-label" for="fieldCoverSelect">Foto do artigo</label>
             <div class="image-upload-zone" id="coverDropZone">
               <div class="image-preview-box" id="coverPreviewWrap" title="Clique para escolher uma imagem do seu computador" style="cursor: pointer;">
                 <img id="coverImgPreview" src="assets/clinica/consultorio-01.jpg" alt="Preview da Imagem" />
@@ -257,6 +225,63 @@
             </div>
           </div>
 
+          <details class="more-opts">
+            <summary>Mais opções <span>(categoria, autor, agendamento, resumo…)</span></summary>
+            <div class="more-opts-body">
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="fieldCategory">Categoria</label>
+              <input
+                type="text"
+                id="fieldCategory"
+                class="form-control"
+                list="categoryList"
+                placeholder="Ex: Pneumologia"
+              />
+              <datalist id="categoryList">
+                <option value="Pneumologia" />
+                <option value="Odontologia" />
+                <option value="Exames de Imagem" />
+                <option value="Estética & Saúde" />
+                <option value="Pediatria" />
+                <option value="Clínica Geral" />
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldReadTime">Tempo de leitura (automático se vazio)</label>
+              <input
+                type="text"
+                id="fieldReadTime"
+                class="form-control"
+                placeholder="Ex: 5 min de leitura"
+              />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="fieldAuthorName">Nome do Autor / Especialista</label>
+              <input
+                type="text"
+                id="fieldAuthorName"
+                class="form-control"
+                placeholder="Ex: Dra. Ana Cecília Conrado"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="fieldAuthorRole">Especialidade / Cargo</label>
+              <input
+                type="text"
+                id="fieldAuthorRole"
+                class="form-control"
+                placeholder="Ex: Pneumologista"
+              />
+            </div>
+          </div>
+
           <!-- Status de Publicação & Agendamento de Matéria -->
           <div class="form-group" style="padding: 1.15rem; background: rgba(85, 199, 191, 0.05); border: 1px solid rgba(85, 199, 191, 0.25); border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
             <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem; color: var(--teal); font-weight: 600; margin-bottom: 0.75rem;">
@@ -301,18 +326,17 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="fieldExcerpt">Resumo Curto (Exibido no Card do Artigo) *</label>
+            <label class="form-label" for="fieldExcerpt">Resumo do card (se ficar vazio, usa o começo do texto)</label>
             <textarea
               id="fieldExcerpt"
               class="form-control"
               rows="2"
-              required
               placeholder="Resumo objetivo de 2 a 3 linhas sobre o assunto abordado..."
             ></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="fieldTldr">Ponto em Destaque / TL;DR (Exibido no Topo da Leitura)</label>
+            <label class="form-label" for="fieldTldr">Destaque no topo do artigo (opcional)</label>
             <textarea
               id="fieldTldr"
               class="form-control"
@@ -321,18 +345,8 @@
             ></textarea>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="fieldContent">
-              Conteúdo Completo do Artigo (Aceita tags HTML: &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;) *
-            </label>
-            <textarea
-              id="fieldContent"
-              class="form-control"
-              rows="10"
-              required
-              placeholder="Escreva ou cole aqui os tópicos e parágrafos do artigo..."
-            ></textarea>
-          </div>
+            </div>
+          </details>
 
           <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
             <button type="button" id="btnModalCancel" class="btn-admin secondary">Cancelar</button>
@@ -650,8 +664,53 @@
         coverImgPreview.src = fieldCoverCustom.value;
       });
 
+      // ---- Texto simples → artigo formatado (resumo e tempo de leitura automáticos)
+      const hasHtml = (t) => /<\/?(p|h[1-6]|ul|ol|li|strong|em|br|a|div|blockquote)\b/i.test(t);
+      const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|\s)\*(\S(?:.*?\S)?)\*(?=\s|$|[.,!?;:])/g, "$1<strong>$2</strong>");
+      const isBullet = (l) => /^[-•*]\s+/.test(l);
+      const isNum = (l) => /^\d+[.)]\s+/.test(l);
+      const ul = (ls) => "<ul>" + ls.map((l) => `<li>${inline(l.replace(/^[-•*]\s+/, ""))}</li>`).join("") + "</ul>";
+      const ol = (ls) => "<ol>" + ls.map((l) => `<li>${inline(l.replace(/^\d+[.)]\s+/, ""))}</li>`).join("") + "</ol>";
+      const looksLikeHeading = (l) => l.length <= 70 && !/[.!?;,…:]$/.test(l) && !isBullet(l) && !isNum(l);
+      function textToHtml(raw) {
+        const text = String(raw || "").replace(/\r\n?/g, "\n").trim();
+        if (!text || hasHtml(text)) return text;
+        const blocks = text.split(/\n\s*\n/).map((b) => b.split("\n").map((l) => l.trim()).filter(Boolean)).filter((b) => b.length);
+        return blocks.map((lines, i) => {
+          let out = "";
+          if (/^#{1,3}\s+/.test(lines[0])) out += `<h2>${inline(lines.shift().replace(/^#{1,3}\s+/, ""))}</h2>`;
+          else if (lines.length === 1 && i < blocks.length - 1 && looksLikeHeading(lines[0])) return `<h2>${inline(lines[0])}</h2>`;
+          else if (lines.length > 1 && looksLikeHeading(lines[0]) && (isBullet(lines[1]) || isNum(lines[1]))) out += `<h2>${inline(lines.shift())}</h2>`;
+          // agrupa linhas seguidas: listas com traço, listas numeradas e parágrafos
+          let k = 0;
+          while (k < lines.length) {
+            const kind = isBullet(lines[k]) ? "ul" : isNum(lines[k]) ? "ol" : "p";
+            const run = [];
+            while (k < lines.length && (isBullet(lines[k]) ? "ul" : isNum(lines[k]) ? "ol" : "p") === kind) run.push(lines[k++]);
+            out += kind === "ul" ? ul(run) : kind === "ol" ? ol(run) : `<p>${run.map(inline).join("<br>")}</p>`;
+          }
+          return out;
+        }).join("\n");
+      }
+      const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html; d.querySelectorAll("h1,h2,h3,h4").forEach((x) => x.remove()); return (d.textContent || "").replace(/\s+/g, " ").trim(); };
+      function autoExcerpt(html) {
+        const d = document.createElement("div"); d.innerHTML = html;
+        const paras = [...d.querySelectorAll("p")].map((x) => x.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+        const t = paras.length ? paras.join(" ") : plain(html);
+        if (t.length <= 170) return t;
+        const cut = t.slice(0, 170);
+        return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:\s]+$/, "") + "…";
+      }
+      function autoReadTime(html) {
+        const words = plain(html).split(" ").filter(Boolean).length;
+        return `${Math.max(1, Math.round(words / 200))} min de leitura`;
+      }
+
       // Modal de Criação / Edição
       function openModal(post = null) {
+        const moreOpts = document.querySelector(".more-opts");
+        if (moreOpts) moreOpts.open = !!(post && post.isScheduled);
         uploadStatusMsg.style.display = "none";
 
         if (post) {
@@ -693,7 +752,9 @@
             coverImgPreview.src = post.coverImage || "assets/clinica/consultorio-01.jpg";
           }
 
-          fieldExcerpt.value = post.excerpt || "";
+          // valores que foram gerados sozinhos ficam vazios para se atualizarem se o texto mudar
+          fieldExcerpt.value = post.excerpt && post.excerpt !== autoExcerpt(post.content || "") ? post.excerpt : "";
+          if (fieldReadTime.value === autoReadTime(post.content || "")) fieldReadTime.value = "";
           fieldTldr.value = post.tldr || "";
           fieldContent.value = post.content || "";
         } else {
@@ -736,6 +797,7 @@
         let finalPublishedAt;
         if (modeScheduled.checked) {
           if (!fieldScheduledDateTime.value) {
+            document.querySelector(".more-opts").open = true;
             alert("Por favor selecione a data e o horário desejados para o agendamento da matéria.");
             fieldScheduledDateTime.focus();
             return;
@@ -763,22 +825,23 @@
             ? fieldCoverCustom.value.trim() || "assets/clinica/consultorio-01.jpg"
             : fieldCoverSelect.value;
 
+        const contentHtml = textToHtml(fieldContent.value);
         const postData = {
           id: id || undefined,
           title: fieldTitle.value.trim(),
-          category: fieldCategory.value.trim(),
+          category: fieldCategory.value.trim() || "Saúde",
           publishedAt: finalPublishedAt,
           rawPublishedAt: finalPublishedAt,
-          readTime: fieldReadTime.value.trim() || "5 min de leitura",
+          readTime: fieldReadTime.value.trim() || autoReadTime(contentHtml),
           author: {
             name: fieldAuthorName.value.trim() || "Clínica Conrado Almeida",
             role: fieldAuthorRole.value.trim() || "Corpo Clínico & Equipe Integrada",
             avatar: "imgs/logoconrado.png"
           },
           coverImage,
-          excerpt: fieldExcerpt.value.trim(),
+          excerpt: fieldExcerpt.value.trim() || autoExcerpt(contentHtml),
           tldr: fieldTldr.value.trim(),
-          content: fieldContent.value.trim()
+          content: contentHtml
         };
 
         try {

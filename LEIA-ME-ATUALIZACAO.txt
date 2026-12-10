@@ -14,6 +14,8 @@ O que mudou:
 - Recepção > Profissionais: novo botão "Clínicas" ao lado de "Dados" e "Editar". Abre as clínicas que o
   profissional indica com a mensagem pronta (nome do doutor, clínica, contato, endereço e link do mapa) e o botão
   "Copiar mensagem". Só aparece para quem entra na recepção.
+- Blog (admin-blog): para publicar basta Título, Texto e Foto. Resumo, tempo de leitura e categoria
+  são preenchidos sozinhos; o resto fica em "Mais opções".
 
 Como subir (pelo site do GitHub):
 1. Descompacte este zip.
