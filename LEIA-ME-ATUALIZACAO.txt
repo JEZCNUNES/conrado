@@ -16,6 +16,9 @@ O que mudou:
   "Copiar mensagem". Só aparece para quem entra na recepção.
 - Blog (admin-blog): para publicar basta Título, Texto e Foto. Resumo, tempo de leitura e categoria
   são preenchidos sozinhos; o resto fica em "Mais opções".
+  Painel do blog ajustado para celular (artigos em cartões, formulário em tela cheia, sem arrastar para o lado).
+- Blog: botão "Story" em cada matéria gera a imagem 1080x1920 (foto, título e resumo) no estilo da clínica,
+  com "Baixar imagem" e "Compartilhar".
 
 Como subir (pelo site do GitHub):
 1. Descompacte este zip.
