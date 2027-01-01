@@ -1,5 +1,5 @@
 // Escolhe a fonte de dados da agenda.
-// • Produção: Supabase (backend-supabase.js).
+// • Produção: API na Cloudflare (backend-cloudflare.js).
 // • Demonstração local: só em localhost/127.0.0.1, ativada com ?demo=1
 //   (desativa com ?demo=0). Usa dados fictícios guardados no navegador.
 
@@ -27,14 +27,14 @@ export function getBackend() {
     backendPromise = (async () => {
       if (isDemoMode()) {
         try {
-          const mod = await import('./demo/backend-demo.js?v=20261208m');
+          const mod = await import('./demo/backend-demo.js?v=20270101');
           return mod.createDemoBackend();
         } catch (err) {
-          console.warn('Modo demonstração indisponível; usando Supabase.', err);
+          console.warn('Modo demonstração indisponível; usando a API.', err);
         }
       }
-      const mod = await import('./backend-supabase.js?v=20261208m');
-      return mod.createSupabaseBackend();
+      const mod = await import('./backend-cloudflare.js?v=20270101');
+      return mod.createCloudflareBackend();
     })();
   }
   return backendPromise;
