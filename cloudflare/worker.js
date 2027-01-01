@@ -47,7 +47,7 @@ async function limitAttempts(req, db) {
   const ip = req.headers.get('CF-Connecting-IP') || 'local';
   const since = Date.now() - 15 * 60e3;
   await db.batch([
-    db.prepare('DELETE FROM login_attempts WHERE at < ?').bind(since),
+    db.prepare("DELETE FROM login_attempts WHERE at < ?1 AND (ip NOT LIKE 'user:%' OR at < ?1 - 2700000)").bind(since),
     db.prepare('INSERT INTO login_attempts (ip, at) VALUES (?, ?)').bind(ip, Date.now())
   ]);
   const n = await db.prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ?').bind(ip).first('n');
@@ -55,7 +55,7 @@ async function limitAttempts(req, db) {
   return () => db.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(ip).run();
 }
 async function savePassword(db, password) {
-  if (typeof password !== 'string' || password.length < 10 || password.length > 200) throw new HttpError(400, 'A senha precisa ter pelo menos 10 caracteres.');
+  if (typeof password !== 'string' || password.length < 4 || password.length > 200) throw new HttpError(400, 'A senha precisa ter pelo menos 4 caracteres.');
   const salt = randomHex(16);
   const value = `${salt}:${await hashPassword(password, salt)}`;
   await db.batch([
@@ -119,7 +119,16 @@ async function newStaffSession(db, username) {
   return { token };
 }
 function checkStaffPassword(pw) {
-  if (typeof pw !== 'string' || pw.length < 8 || pw.length > 200 || !/[a-z]/i.test(pw) || !/\d/.test(pw)) throw new HttpError(400, 'Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.');
+  if (typeof pw !== 'string' || pw.length < 4 || pw.length > 200) throw new HttpError(400, 'A senha precisa ter pelo menos 4 caracteres.');
+}
+// Senhas curtas são aceitas, então cada login também trava após 15 erros em 1 hora, venham de onde vierem.
+async function limitAccount(db, username) {
+  const key = `user:${username}`;
+  const since = Date.now() - 60 * 60e3;
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND at > ?').bind(key, since).first('n');
+  if (n >= 15) throw new HttpError(429, 'Muitas tentativas neste login. Aguarde 1 hora.');
+  await db.prepare('INSERT INTO login_attempts (ip, at) VALUES (?, ?)').bind(key, Date.now()).run();
+  return () => db.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(key).run();
 }
 async function setStaffPassword(db, username, pw) {
   const salt = randomHex(16);
@@ -165,11 +174,13 @@ async function agendaRoute(req, db, url, path, m) {
   if (path === '/agenda/login' && m === 'POST') {
     const clear = await limitAttempts(req, db);
     const { username, password } = await body(req);
-    const user = String(username || '').trim().toLowerCase();
+    const user = String(username || '').trim().toLowerCase().slice(0, 32);
+    const clearAccount = await limitAccount(db, user);
     const a = await db.prepare('SELECT password FROM staff_accounts WHERE username = ? AND is_active = 1').bind(user).first();
     const [salt, hash] = (a?.password || 'x:').split(':');
     if (!sameText(hash, await hashPassword(String(password || '').slice(0, 200), salt))) throw new HttpError(401, 'Usuário ou senha incorretos.');
     await clear();
+    await clearAccount();
     return json(await newStaffSession(db, user));
   }
   // Primeiro acesso da recepção: link de uso único para a pessoa criar a senha.
