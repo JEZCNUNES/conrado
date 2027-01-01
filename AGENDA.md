@@ -9,50 +9,25 @@ Tudo aqui é feito **pelo navegador**, sem digitar comandos.
 | `agenda/index.html` | Página pública da agenda (`/agenda/`), sem login. |
 | `recepcao.html` | Área da recepção (`/recepcao`): login, agenda, gestão e artes. Não aparece em nenhum menu. |
 | `agendamento.html` | Endereço antigo: agora só leva para `/agenda/`. |
-| `agenda/` | Código da agenda (`admin.js`, `public-carousel.js`, `agenda.css`, acesso ao Supabase). |
-| `agenda/config.js` | Endereço do Supabase e chave **pública**. Nada secreto. |
+| `agenda/` | Código da agenda (`admin.js`, `public-carousel.js`, `agenda.css`, acesso à API). |
+| `agenda/config.js` | Endereço da API. Nada secreto. |
 | `agenda/demo/` | Modo demonstração local (senha de teste 1235). **Não enviar ao GitHub.** |
-| `supabase/migrations/` | Os dois arquivos SQL que criam as tabelas, as permissões e os 30 profissionais. |
+| `supabase/migrations/` | Histórico: estrutura antiga no Supabase (não é mais usada). |
 | `assets/especialistas/rosto/` | Fotos recortadas no formato redondo usado nos cards. |
 | `abrir-demonstracao-agenda.bat` | Clique duplo para testar no seu computador com dados fictícios. |
 | `index.html` | Ganhou a seção **Próximos atendimentos** e o link **Agendamento** no menu (também no blog). |
 
 ---
 
-## 1. Preparar o Supabase (uma vez só)
+## 1. Onde ficam os dados (Cloudflare)
 
-Entre em <https://supabase.com/dashboard> e abra o projeto da clínica.
+Desde 01/01/2027 a agenda e o blog não usam mais o Supabase. Tudo fica na conta Cloudflare do administrador:
 
-1. Menu da esquerda → **SQL Editor** → **New query**.
-2. Abra o arquivo **agenda-supabase-completo.sql** (enviado à parte, fora do GitHub) no Bloco de Notas, copie tudo, cole no Supabase e clique em **Run**.
+- **API:** Worker `conrado-blog` (código em `cloudflare/worker.js`).
+- **Banco:** D1 `conrado-blog` (tabelas em `cloudflare/schema.sql`): profissionais, dias, logins, artigos e fotos.
+- **Endereço da API no site:** `agenda/config.js` e `blog-data.js`. Nenhuma senha ou chave secreta fica no site.
 
-Pronto: isso cria as tabelas, os 30 profissionais e o login da recepção (**usuário `admin`**, com a senha escrita na última linha do arquivo). Não precisa criar conta nem e-mail.
-Pode rodar o arquivo de novo sem estragar nada nem duplicar profissionais.
-
-**Trocar a senha do admin** (ou criar outro login, ex.: `recepcao2`): no SQL Editor, rode
-
-```sql
-select public.agenda_create_staff('admin', 'nova-senha', false);
-```
-
-**Bloquear um login:** **Table Editor → staff_accounts** → desmarque `is_active`.
-
-**Recomendado (opcional):** **Authentication → Sign In / Providers** → desligue **Allow new users to sign up**. Mesmo ligado, quem criar conta sozinho não consegue mexer na agenda; desligar só deixa tudo mais fechado.
-
-### Conferir o tempo real
-**Database → Publications → supabase_realtime**: as tabelas `professional_attendance_days` e `professionals` devem estar ligadas. A migração já faz isso; é só conferir.
-
----
-
-## 2. Configuração do site ("variáveis de ambiente")
-
-O site é estático (GitHub Pages) e não tem servidor próprio, então a configuração fica em `agenda/config.js`:
-
-- `SUPABASE_URL` — endereço do projeto (já preenchido).
-- `SUPABASE_PUBLISHABLE_KEY` — chave **publishable/anon** (já preenchida). Ela foi feita para ficar no navegador: só faz o que as regras do banco (RLS) permitem.
-
-**Nunca** coloque a *secret key* / *service_role* em nenhum arquivo do site.
-Onde ver as chaves: **Project Settings → API Keys**.
+**Bloquear um login:** D1 → conrado-blog → Console: `UPDATE staff_accounts SET is_active = 0 WHERE username = 'nome';`
 
 ---
 
@@ -69,7 +44,7 @@ Envie os arquivos novos e alterados para o repositório, como você já faz com 
 2. Entre com **Usuário** e **Senha** (há um botão para mostrar/ocultar a senha).
 3. Procure o profissional (pode digitar sem acento: "cecilia", "cardio"…).
 4. Toque/clique nos dias do calendário para marcar ou desmarcar. Dá para passar de mês e marcar vários dias.
-5. Clique em **Salvar alterações**. Aparece **Agenda atualizada** e o site público atualiza sozinho em segundos.
+5. Clique em **Salvar alterações**. Aparece **Agenda atualizada** e o site público atualiza sozinho em até 1 minuto.
 
 **Meio período (manhã ou tarde):** toque em **+ Período** acima do calendário e escolha **Manhã** ou **Tarde**. A partir daí, cada toque marca o dia só naquele turno. Tocar de novo num dia do mesmo turno desmarca; tocar num dia de outro turno troca o turno. Volte para **Dia todo** para marcar dias inteiros. Os dias de meio período aparecem com metade preenchida e a etiqueta MANHÃ/TARDE; no site, com destaque dourado e "Ter · Manhã 08/12".
 
@@ -96,16 +71,15 @@ Na janela do profissional, o paciente toca numa data: ela fica marcada, as outra
 
 ### Gestão de profissionais (aba "Profissionais")
 - **+ Adicionar profissional**, **Editar** e **Apagar profissional**.
-- **Foto**: em Editar → *Escolher foto* (JPG, PNG ou WebP). O site recorta em quadrado e envia para o Supabase Storage. *Remover foto* volta para as iniciais.
+- **Foto**: em Editar → *Escolher foto* (JPG, PNG ou WebP). O site recorta em quadrado e envia para a Cloudflare. *Remover foto* volta para as iniciais.
 - **Ativo**: desmarque para tirar o profissional da agenda e do site sem apagar nada.
 - **Dados internos** (só quem faz login vê): telefone do profissional, observações e as **clínicas onde ele pede exames**, com nome, exames, telefone e endereço.
 - Na agenda, o botão **Dados do profissional** mostra tudo isso com botões **Ligar**, **WhatsApp** e **Ver no mapa**.
 
-Também é possível editar pelo Supabase em **Table Editor → professionals** (nome, especialidade, `photo_url`, `is_active`, `sort_order` = ordem na lista).
 
 ---
 
-## 5. Testar no seu computador sem mexer no Supabase
+## 5. Testar no seu computador sem mexer nos dados reais
 
 Dê **clique duplo** em `abrir-demonstracao-agenda.bat`. Abrem duas abas:
 - **Agendamento**: usuário `admin`, senha `1235`.
@@ -117,8 +91,8 @@ Os dados da demonstração são fictícios e ficam só naquele navegador. Esse m
 
 ## 6. Segurança (o que o banco garante)
 
-- Só contas cadastradas em `staff_accounts`, ativas e com a senha já trocada, conseguem gravar.
-- Gravações só acontecem pela função `save_attendance_changes`, que confere a permissão por dentro. A tabela não aceita gravação direta.
+- Só contas cadastradas em `staff_accounts`, ativas e com senha criada, conseguem gravar. A API confere a permissão em cada pedido.
+- Senhas ficam embaralhadas (hash) no banco e há limite de 8 tentativas a cada 15 minutos.
 - O público lê apenas o necessário para o carrossel: nome, especialidade, foto e datas de hoje em diante. Dados internos e clínicas de exames não são públicos.
 - Cada profissional tem no máximo um registro por data (chave única). Repetir o salvamento não duplica.
 - O "dia de hoje" segue o fuso de **America/Sao_Paulo**, e as datas são dias de calendário, sem deslocamento de fuso.
