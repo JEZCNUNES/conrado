@@ -78,14 +78,14 @@
         <form id="pwForm" class="ag-card ag-auth-card" novalidate>
           <p class="eyebrow">Primeiro acesso</p>
           <h1 id="pwTitle">Crie sua senha</h1>
-          <p class="ag-muted">Por segurança, troque a senha temporária antes de continuar.</p>
+          <p class="ag-muted">Escolha a senha que a recepção vai usar para entrar.</p>
           <div class="ag-field">
             <label for="pwNew">Nova senha</label>
             <div class="ag-pw">
-              <input id="pwNew" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pwHint" />
+              <input id="pwNew" type="password" autocomplete="new-password" minlength="4" required aria-describedby="pwHint" />
               <button type="button" class="ag-pw-toggle" aria-controls="pwNew" aria-pressed="false">Mostrar</button>
             </div>
-            <small id="pwHint" class="ag-muted">Mínimo de 8 caracteres, com letras e números.</small>
+            <small id="pwHint" class="ag-muted">Mínimo de 4 caracteres.</small>
           </div>
           <div class="ag-field">
             <label for="pwConfirm">Repita a nova senha</label>
@@ -444,6 +444,6 @@
     </dialog>
 
     <script src="script.js"></script>
-    <script type="module" src="agenda/admin.js?v=20270101"></script>
+    <script type="module" src="agenda/admin.js?v=20270101b"></script>
   </body>
 </html>

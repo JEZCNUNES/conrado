@@ -547,7 +547,7 @@
         if (logged) return renderTable();
         loginPasswordInput.value = "";
         if (setupCode) {
-          loginPasswordInput.placeholder = "Crie uma senha (mínimo 10 caracteres)";
+          loginPasswordInput.placeholder = "Crie uma senha (mínimo 4 caracteres)";
           loginPasswordInput.autocomplete = "new-password";
           loginForm.querySelector("button[type='submit']").textContent = "Criar senha e entrar";
         }

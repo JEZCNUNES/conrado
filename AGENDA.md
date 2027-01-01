@@ -11,7 +11,7 @@ Tudo aqui é feito **pelo navegador**, sem digitar comandos.
 | `agendamento.html` | Endereço antigo: agora só leva para `/agenda/`. |
 | `agenda/` | Código da agenda (`admin.js`, `public-carousel.js`, `agenda.css`, acesso à API). |
 | `agenda/config.js` | Endereço da API. Nada secreto. |
-| `agenda/demo/` | Modo demonstração local (senha de teste 1235). **Não enviar ao GitHub.** |
+| `agenda/demo/` | Modo demonstração local. **Não enviar ao GitHub.** |
 | `supabase/migrations/` | Histórico: estrutura antiga no Supabase (não é mais usada). |
 | `assets/especialistas/rosto/` | Fotos recortadas no formato redondo usado nos cards. |
 | `abrir-demonstracao-agenda.bat` | Clique duplo para testar no seu computador com dados fictícios. |
@@ -82,7 +82,7 @@ Na janela do profissional, o paciente toca numa data: ela fica marcada, as outra
 ## 5. Testar no seu computador sem mexer nos dados reais
 
 Dê **clique duplo** em `abrir-demonstracao-agenda.bat`. Abrem duas abas:
-- **Agendamento**: usuário `admin`, senha `1235`.
+- **Agendamento**: use o login de demonstração.
 - **Página inicial**, na seção *Próximos atendimentos*: marque e salve dias na outra aba e veja os cards aparecerem e sumirem.
 
 Os dados da demonstração são fictícios e ficam só naquele navegador. Esse modo funciona apenas no endereço `localhost`; no site publicado, ele não existe.
@@ -92,7 +92,7 @@ Os dados da demonstração são fictícios e ficam só naquele navegador. Esse m
 ## 6. Segurança (o que o banco garante)
 
 - Só contas cadastradas em `staff_accounts`, ativas e com senha criada, conseguem gravar. A API confere a permissão em cada pedido.
-- Senhas ficam embaralhadas (hash) no banco e há limite de 8 tentativas a cada 15 minutos.
+- Senhas ficam embaralhadas (hash) no banco e há limite de tentativas: 8 a cada 15 minutos por aparelho e 15 por hora em cada login.
 - O público lê apenas o necessário para o carrossel: nome, especialidade, foto e datas de hoje em diante. Dados internos e clínicas de exames não são públicos.
 - Cada profissional tem no máximo um registro por data (chave única). Repetir o salvamento não duplica.
 - O "dia de hoje" segue o fuso de **America/Sao_Paulo**, e as datas são dias de calendário, sem deslocamento de fuso.
