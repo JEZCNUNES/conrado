@@ -1,15 +1,49 @@
-// Base de dados e gerenciamento em nuvem (Supabase) - Centro Clínico Conrado Almeida
-const STORAGE_KEY = 'conrado_blog_posts';
+// Base de dados do blog (Cloudflare Worker + D1) - Centro Clínico Conrado Almeida
+const STORAGE_KEY = 'conrado_blog_posts_v2';
+const TOKEN_KEY = 'conrado_blog_token';
 
-export const SUPABASE_URL = 'https://afyabfzgxxkczjlrnypd.supabase.co';
-export const SUPABASE_ANON_KEY = 'sb_publishable_M3CIF8c6PM0rMUXL7S-Ntw_2ZJL_sl3';
-export const SUPABASE_SECRET_KEY = 'sb_secret_IjrO-vy7HP101qUmR4432A_OlqX3e1G';
-export const SUPABASE_STORAGE_BUCKET = 'blog-images';
+// Endereço público da API. As permissões são conferidas no servidor; não há chave secreta aqui.
+export const BLOG_API_URL = 'https://conrado-blog.jezreelcaixetanunes.workers.dev';
 
-const SUPABASE_HEADERS = {
-  apikey: SUPABASE_ANON_KEY,
-  Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-};
+function getToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+function setToken(token) {
+  try { token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY); } catch {}
+}
+
+async function api(path, { method = 'GET', data, blob } = {}) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (data) headers['Content-Type'] = 'application/json';
+  if (blob) headers['Content-Type'] = blob.type || 'image/webp';
+  let res;
+  try {
+    res = await fetch(BLOG_API_URL + path, { method, headers, body: blob || (data ? JSON.stringify(data) : undefined) });
+  } catch {
+    throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+  }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(out.error || `Erro ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return out;
+}
+
+// ---- Acesso ao painel
+export async function adminLogin(password) { setToken((await api('/login', { method: 'POST', data: { password } })).token); }
+export async function adminSetup(code, password) { setToken((await api('/setup', { method: 'POST', data: { code, password } })).token); }
+export async function adminLogout() { try { await api('/logout', { method: 'POST' }); } catch {} setToken(''); }
+export async function adminIsLogged() {
+  if (!getToken()) return false;
+  try { await api('/session'); return true; } catch (err) {
+    if (err.status === 401) setToken('');
+    return false;
+  }
+}
 
 export const PT_MONTHS = {
   janeiro: 0,
@@ -40,7 +74,7 @@ export const initialBlogPosts = [
     },
     publishedAt: '20 de Setembro de 2026',
     readTime: '5 min de leitura',
-    coverImage: 'https://afyabfzgxxkczjlrnypd.supabase.co/storage/v1/object/public/blog-images/capa-saude-pulmonar.webp',
+    coverImage: 'assets/blog/capa-saude-pulmonar.webp',
     excerpt: 'Tosse persistente, falta de ar e cansaço incomum são sinais de alerta. Entenda quando é hora de agendar uma consulta com um pneumologista e como prevenir complicações respiratórias.',
     tldr: 'A saúde respiratória impacta diretamente a energia diária, o sono e a imunidade. Sintomas respiratórios que duram mais de duas semanas requerem investigação clínica especializada com espirometria e acompanhamento direcionado.',
     content: `
@@ -75,7 +109,7 @@ export const initialBlogPosts = [
     },
     publishedAt: '18 de Setembro de 2026',
     readTime: '4 min de leitura',
-    coverImage: 'https://afyabfzgxxkczjlrnypd.supabase.co/storage/v1/object/public/blog-images/capa-odontopediatria.webp',
+    coverImage: 'assets/blog/capa-odontopediatria.webp',
     excerpt: 'Descubra a idade ideal para a primeira visita ao dentista e como o atendimento odontopediátrico humanizado constrói uma relação positiva e livre de traumas com o cuidado dental.',
     tldr: 'A primeira consulta odontológica deve acontecer logo no nascimento dos primeiros dentes de leite. O foco é a prevenção, orientação aos pais e a criação de hábitos saudáveis desde a primeira infância.',
     content: `
@@ -106,7 +140,7 @@ export const initialBlogPosts = [
     },
     publishedAt: '15 de Setembro de 2026',
     readTime: '6 min de leitura',
-    coverImage: 'https://afyabfzgxxkczjlrnypd.supabase.co/storage/v1/object/public/blog-images/capa-tomografia-3d.webp',
+    coverImage: 'assets/blog/capa-tomografia-3d.webp',
     excerpt: 'Entenda como o exame tomográfico Cone Beam de alta definição permite planejar implantes, cirurgias e tratamentos ortodônticos com máxima segurança e mínima dose de radiação.',
     tldr: 'A tomografia odontológica computadorizada Feixe Cônico (Cone Beam) oferece visualização tridimensional real da estrutura óssea e dentes, sendo indispensável para implantes dentários, cirurgias de sisos e diagnósticos de alta complexidade.',
     content: `
@@ -137,7 +171,7 @@ export const initialBlogPosts = [
     },
     publishedAt: '12 de Setembro de 2026',
     readTime: '5 min de leitura',
-    coverImage: 'https://afyabfzgxxkczjlrnypd.supabase.co/storage/v1/object/public/blog-images/capa-gerenciamento-pele.webp',
+    coverImage: 'assets/blog/capa-gerenciamento-pele.webp',
     excerpt: 'Conheça os protocolos modernos de rejuvenescimento, limpeza profunda 4D e hidratação que valorizam sua beleza natural preservando a barreira cutânea e a saúde da pele.',
     tldr: 'O gerenciamento de pele moderno alia tecnologia a protocolos personalizados. Procedimentos como hidratação profunda, peelings suaves e limpeza 4D agem na renovação celular respeitando as características únicas de cada rosto.',
     content: `
@@ -261,7 +295,7 @@ function postToDb(post) {
   }
 
   return {
-    slug: post.slug || slugify(post.title),
+    slug: post.slug || undefined,
     title: post.title,
     category: post.category,
     published_at: pubDate,
@@ -286,41 +320,21 @@ function getLocalFallback() {
   } catch (e) {
     console.error('Erro ao ler cache local:', e);
   }
-  return initialBlogPosts.map(dbToPost);
+  return initialBlogPosts.map((p) => dbToPost({ id: p.id, ...postToDb(p) }));
 }
 
-// Funções Principais de Acesso com Nuvem Supabase
+// Funções principais de acesso à API
 export async function getBlogPosts(options = {}) {
   const includeScheduled = options.includeScheduled ?? false;
-  let allPosts = [];
-
+  let allPosts;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&order=id.desc`, {
-      headers: SUPABASE_HEADERS
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        allPosts = data.map(dbToPost);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(allPosts));
-        } catch (e) {}
-      }
-    }
+    allPosts = (await api('/posts')).map(dbToPost);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allPosts)); } catch (e) {}
   } catch (err) {
-    console.warn('Supabase offline ou inacessível, usando cache local:', err);
+    console.warn('API do blog inacessível, usando cache local:', err);
     allPosts = getLocalFallback();
   }
-
-  if (allPosts.length === 0) {
-    allPosts = getLocalFallback();
-  }
-
-  if (includeScheduled) {
-    return allPosts;
-  }
-
-  return allPosts.filter((p) => !p.isScheduled);
+  return includeScheduled ? allPosts : allPosts.filter((p) => !p.isScheduled);
 }
 
 export function getCachedBlogPosts(options = {}) {
@@ -342,91 +356,26 @@ export async function getPostBySlugOrId(identifier, options = {}) {
 }
 
 export async function saveOrUpdateBlogPost(postData) {
-  const dbPayload = postToDb(postData);
-
-  try {
-    if (postData.id && !isNaN(Number(postData.id))) {
-      // Atualiza registro existente no Supabase
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?id=eq.${postData.id}`, {
-        method: 'PATCH',
-        headers: {
-          apikey: SUPABASE_SECRET_KEY,
-          Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation'
-        },
-        body: JSON.stringify(dbPayload)
-      });
-      if (!res.ok) throw new Error(`Erro PATCH Supabase: ${res.statusText}`);
-    } else {
-      // Insere novo registro no Supabase
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_SECRET_KEY,
-          Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation'
-        },
-        body: JSON.stringify(dbPayload)
-      });
-      if (!res.ok) throw new Error(`Erro POST Supabase: ${res.statusText}`);
-    }
-  } catch (err) {
-    console.error('Erro ao salvar no Supabase:', err);
-    throw err;
-  }
-
+  const data = postToDb(postData);
+  if (postData.id && !isNaN(Number(postData.id))) await api(`/posts/${Number(postData.id)}`, { method: 'PATCH', data });
+  else await api('/posts', { method: 'POST', data });
   return await getBlogPosts({ includeScheduled: true });
 }
 
 export async function deleteBlogPost(id) {
-  try {
-    if (id && !isNaN(Number(id))) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?id=eq.${id}`, {
-        method: 'DELETE',
-        headers: {
-          apikey: SUPABASE_SECRET_KEY,
-          Authorization: `Bearer ${SUPABASE_SECRET_KEY}`
-        }
-      });
-      if (!res.ok) throw new Error(`Erro DELETE Supabase: ${res.statusText}`);
-    }
-  } catch (err) {
-    console.error('Erro ao deletar no Supabase:', err);
-    throw err;
-  }
-
+  await api(`/posts/${Number(id)}`, { method: 'DELETE' });
   return await getBlogPosts({ includeScheduled: true });
 }
 
+// Restaura só os 4 artigos originais; os demais artigos não são tocados.
 export async function resetToInitialPosts() {
-  try {
-    // Limpa a tabela
-    await fetch(`${SUPABASE_URL}/rest/v1/posts?id=gt.0`, {
-      method: 'DELETE',
-      headers: {
-        apikey: SUPABASE_SECRET_KEY,
-        Authorization: `Bearer ${SUPABASE_SECRET_KEY}`
-      }
-    });
-
-    // Insere novamente os iniciais
-    for (const p of initialBlogPosts) {
-      await fetch(`${SUPABASE_URL}/rest/v1/posts`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_SECRET_KEY,
-          Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(postToDb(p))
-      });
-    }
-  } catch (err) {
-    console.error('Erro ao resetar no Supabase:', err);
+  const current = await api('/posts');
+  for (const p of initialBlogPosts) {
+    const existing = current.find((c) => c.slug === p.slug);
+    const data = { ...postToDb(p), published_at: parsePostDate(p.publishedAt).toISOString() };
+    if (existing) await api(`/posts/${existing.id}`, { method: 'PATCH', data });
+    else await api('/posts', { method: 'POST', data });
   }
-
   return await getBlogPosts({ includeScheduled: true });
 }
 
@@ -512,49 +461,15 @@ export async function convertImageToWebP(file, maxDimension = 1600, quality = 0.
   });
 }
 
-/**
- * Envia um Blob/File WebP diretamente para o bucket blog-images no Supabase Storage
- * @param {Blob} webpBlob
- * @param {string} fileName
- * @returns {Promise<{ publicUrl: string, fileName: string, key: string }>}
- */
-export async function uploadWebPToSupabase(webpBlob, fileName) {
-  if (!fileName) {
-    fileName = `capa-${Date.now()}.webp`;
-  }
-  const cleanFileName = fileName.endsWith('.webp') ? fileName : `${fileName}.webp`;
-  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${cleanFileName}`;
-
-  const res = await fetch(uploadUrl, {
-    method: 'POST',
-    headers: {
-      apikey: SUPABASE_SECRET_KEY,
-      Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
-      'Content-Type': 'image/webp',
-      'x-upsert': 'true'
-    },
-    body: webpBlob
-  });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`Erro ao enviar para o Supabase Storage (${res.status}): ${errorText}`);
-  }
-
-  const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${cleanFileName}`;
-  return {
-    publicUrl,
-    fileName: cleanFileName,
-    key: `${SUPABASE_STORAGE_BUCKET}/${cleanFileName}`
-  };
+/** Envia a imagem para a API do blog e devolve o endereço público. */
+export async function uploadCoverImage(webpBlob) {
+  const { url, name } = await api('/images', { method: 'POST', blob: webpBlob });
+  return { publicUrl: url, fileName: name };
 }
 
 if (typeof window !== 'undefined') {
   window.BlogData = {
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY,
-    SUPABASE_SECRET_KEY,
-    SUPABASE_STORAGE_BUCKET,
+    BLOG_API_URL,
     PT_MONTHS,
     parsePostDate,
     isPostPublished,
@@ -569,6 +484,6 @@ if (typeof window !== 'undefined') {
     resetToInitialPosts,
     slugify,
     convertImageToWebP,
-    uploadWebPToSupabase
+    uploadCoverImage
   };
 }

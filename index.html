@@ -522,7 +522,7 @@
     <script src="servicos.js?v=20261208m" defer></script>
     <script type="module" src="agenda/public-agenda.js?v=20261208m"></script>
     <script type="module">
-      import { getBlogPosts } from "./blog-data.js";
+      import { getBlogPosts } from "./blog-data.js?v=20270101";
       const homeGrid = document.getElementById("homeBlogGrid");
       if (homeGrid) {
         const posts = (await getBlogPosts()).slice(0, 3);

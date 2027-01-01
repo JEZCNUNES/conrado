@@ -14,13 +14,14 @@ Website institucional e plataforma de blog do **Centro Clínico Conrado Almeida*
 | `index.html` | Página inicial institucional da clínica com carrossel dinâmico, especialidades, equipe, fotos e chamada para WhatsApp. |
 | `blog.html` | Página do blog com busca em tempo real por termos, filtro por categorias e listagem responsiva dos artigos. |
 | `artigo.html` | Página de leitura completa de cada artigo com carregamento dinâmico via URL (`?slug=...`), índice, autor e CTA. |
-| `admin-blog.html` | Painel administrativo interno para criar, editar, excluir e publicar artigos diretamente no Supabase. |
+| `admin-blog.html` | Painel administrativo interno para criar, editar, excluir e publicar artigos (login conferido na API da Cloudflare). |
 | `styles.css` | Folha de estilos principal do site (design responsivo, paleta refinada, glassmorphism e efeitos fluidos). |
 | `blog.css` | Folha de estilos dedicada ao blog, artigo e painel de administração. |
 | `script.js` | Scripts de navegação, carrossel de fotos, menu mobile e modais da página inicial. |
-| `blog-data.js` | Gerenciador de artigos do blog com integração ao banco de dados Supabase e fallback local. |
+| `blog-data.js` | Gerenciador de artigos do blog com integração à API na Cloudflare e fallback local. |
 | `agendamento.html` | Área da recepção: login, agenda de dias de atendimento por profissional e gestão de profissionais (Supabase). |
 | `agenda/` | Código da agenda: recepção, "Próximos atendimentos" no site e gerador de artes (Supabase Auth, RLS e Realtime). |
+| `cloudflare/` | API do blog (Worker `conrado-blog`) e tabelas do banco D1 `conrado-blog`. |
 | `supabase/migrations/` | Migrações SQL versionadas da agenda. Guia completo em **[AGENDA.md](AGENDA.md)**. |
 | `CNAME` | Apontamento de domínio personalizado para o GitHub Pages (`clinicaconradoalmeida.com.br`). |
 | `assets/` | Diretório de imagens otimizadas (fotos da clínica, fotos dos especialistas, capas do blog em WebP e logos). |

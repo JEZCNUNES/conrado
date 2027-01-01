@@ -154,7 +154,7 @@
               Entrar no Painel
             </button>
             <p id="loginErrorMsg" style="color: #ff6b6b; font-size: 0.88rem; margin-top: 1rem; display: none;">
-              Senha incorreta. Tente novamente ou use <strong>conrado2026</strong>.
+              Senha incorreta.
             </p>
           </form>
         </div>
@@ -314,13 +314,13 @@
                   <option value="assets/clinica/sala-atendimento-02.jpg">Sala de Atendimento 02</option>
                   <option value="assets/clinica/corredor-clinica.jpg">Mezanino e Corredor</option>
                   <option value="assets/equipe-fundadoras.jpeg">Equipe / Fundadoras</option>
-                  <option value="custom">Inserir caminho personalizado ou Nuvem Supabase...</option>
+                  <option value="custom">Inserir caminho personalizado ou imagem enviada...</option>
                 </select>
                 <input
                   type="text"
                   id="fieldCoverCustom"
                   class="form-control"
-                  placeholder="https://afyabfzgxxkczjlrnypd.supabase.co/storage/... ou assets/clinica/..."
+                  placeholder="https://... ou assets/clinica/..."
                   style="display: none;"
                 />
               </div>
@@ -466,15 +466,19 @@
         resetToInitialPosts,
         slugify,
         convertImageToWebP,
-        uploadWebPToSupabase,
+        uploadCoverImage,
         formatScheduleDateTime,
         formatPostDate,
-        parsePostDate
-      } from "./blog-data.js";
+        parsePostDate,
+        adminLogin,
+        adminSetup,
+        adminLogout,
+        adminIsLogged
+      } from "./blog-data.js?v=20270101";
       import { renderBlogStory, storyFileName } from "./blog-story.js?v=20261214a";
 
-      const AUTH_KEY = "conrado_admin_logged";
-      const VALID_PASSWORDS = ["conrado2026", "admin", "conrado"];
+      // Link de primeiro acesso: admin-blog.html#setup=CODIGO (funciona uma única vez)
+      const setupCode = new URLSearchParams(location.hash.slice(1)).get("setup");
 
       const loginView = document.getElementById("loginView");
       const dashboardView = document.getElementById("dashboardView");
@@ -535,38 +539,44 @@
         return `${year}-${month}-${day}T${hours}:${minutes}`;
       }
 
-      // Autenticação
-      function isLogged() {
-        return sessionStorage.getItem(AUTH_KEY) === "true";
-      }
-
-      function updateView() {
-        if (isLogged()) {
-          loginView.style.display = "none";
-          dashboardView.style.display = "block";
-          renderTable();
-        } else {
-          loginView.style.display = "block";
-          dashboardView.style.display = "none";
-          loginPasswordInput.value = "";
-          loginErrorMsg.style.display = "none";
+      // Autenticação (a senha é conferida no servidor)
+      async function updateView() {
+        const logged = await adminIsLogged();
+        loginView.style.display = logged ? "none" : "block";
+        dashboardView.style.display = logged ? "block" : "none";
+        if (logged) return renderTable();
+        loginPasswordInput.value = "";
+        if (setupCode) {
+          loginPasswordInput.placeholder = "Crie uma senha (mínimo 10 caracteres)";
+          loginPasswordInput.autocomplete = "new-password";
+          loginForm.querySelector("button[type='submit']").textContent = "Criar senha e entrar";
         }
       }
 
-      loginForm?.addEventListener("submit", (e) => {
+      loginForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const pwd = loginPasswordInput.value.trim();
-        if (VALID_PASSWORDS.includes(pwd)) {
-          sessionStorage.setItem(AUTH_KEY, "true");
-          updateView();
-        } else {
+        const btn = loginForm.querySelector("button[type='submit']");
+        loginErrorMsg.style.display = "none";
+        btn.disabled = true;
+        try {
+          if (setupCode) {
+            await adminSetup(setupCode, loginPasswordInput.value);
+            history.replaceState(null, "", location.pathname);
+          } else {
+            await adminLogin(loginPasswordInput.value);
+          }
+          await updateView();
+        } catch (err) {
+          loginErrorMsg.textContent = err.message;
           loginErrorMsg.style.display = "block";
+        } finally {
+          btn.disabled = false;
         }
       });
 
-      btnLogout?.addEventListener("click", () => {
-        sessionStorage.removeItem(AUTH_KEY);
-        updateView();
+      btnLogout?.addEventListener("click", async () => {
+        await adminLogout();
+        location.replace(location.pathname);
       });
 
       // Alternância de modo de publicação / agendamento
@@ -640,9 +650,9 @@
           btnUploadCover.disabled = true;
           const { blob, fileName, originalSize, webpSize, savingsPercent } = await convertImageToWebP(file);
 
-          uploadStatusMsg.innerHTML = `☁️ Enviando imagem WebP otimizada (${(webpSize / 1024).toFixed(1)} KB, -${savingsPercent}%) para o Supabase...`;
+          uploadStatusMsg.innerHTML = `☁️ Enviando imagem WebP otimizada (${(webpSize / 1024).toFixed(1)} KB, -${savingsPercent}%) para a nuvem...`;
 
-          const { publicUrl } = await uploadWebPToSupabase(blob, fileName);
+          const { publicUrl } = await uploadCoverImage(blob, fileName);
 
           uploadStatusMsg.style.background = "rgba(34, 197, 94, 0.15)";
           uploadStatusMsg.style.border = "1px solid rgba(34, 197, 94, 0.4)";
@@ -755,7 +765,7 @@
             if (confirm(`Tem certeza que deseja excluir o artigo "${post?.title}"?`)) {
               btn.textContent = "...";
               btn.disabled = true;
-              await deleteBlogPost(id);
+              try { await deleteBlogPost(id); } catch (err) { alert(`Erro ao excluir: ${err.message}`); }
               await renderTable();
             }
           });
@@ -1043,6 +1053,8 @@
           btnResetDefaults.disabled = true;
           try {
             await resetToInitialPosts();
+          } catch (err) {
+            alert(`Erro ao restaurar: ${err.message}`);
           } finally {
             btnResetDefaults.textContent = "Restaurar Originais";
             btnResetDefaults.disabled = false;
