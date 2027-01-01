@@ -3,3 +3,8 @@ CREATE TABLE IF NOT EXISTS images (name TEXT PRIMARY KEY, type TEXT NOT NULL, da
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS professionals (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, specialty TEXT NOT NULL DEFAULT '', photo_url TEXT, is_active INTEGER NOT NULL DEFAULT 1, sort_order INTEGER NOT NULL DEFAULT 0, contact_phone TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', exam_clinics TEXT NOT NULL DEFAULT '[]', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS attendance_days (professional_id INTEGER NOT NULL REFERENCES professionals (id) ON DELETE CASCADE, attendance_date TEXT NOT NULL, period TEXT NOT NULL DEFAULT 'full' CHECK (period IN ('full', 'morning', 'afternoon')), PRIMARY KEY (professional_id, attendance_date));
+CREATE INDEX IF NOT EXISTS attendance_days_date_idx ON attendance_days (attendance_date);
+CREATE TABLE IF NOT EXISTS staff_accounts (username TEXT PRIMARY KEY, password TEXT, setup_hash TEXT, can_edit_agenda INTEGER NOT NULL DEFAULT 1, can_manage_professionals INTEGER NOT NULL DEFAULT 1, is_active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS staff_sessions (token_hash TEXT PRIMARY KEY, username TEXT NOT NULL, expires_at INTEGER NOT NULL);
