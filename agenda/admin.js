@@ -151,8 +151,8 @@ bindForm($('loginForm'), async () => {
 bindForm($('pwForm'), async () => {
   const pw = $('pwNew').value;
   const pw2 = $('pwConfirm').value;
-  if (pw.length < 8 || !/[a-z]/i.test(pw) || !/\d/.test(pw)) {
-    showError($('pwError'), 'Use pelo menos 8 caracteres, com letras e números.');
+  if (pw.length < 4) {
+    showError($('pwError'), 'Use pelo menos 4 caracteres.');
     $('pwNew').focus(); return;
   }
   if (pw !== pw2) { showError($('pwError'), 'As senhas não conferem.'); $('pwConfirm').focus(); return; }
